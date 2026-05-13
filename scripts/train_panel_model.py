@@ -25,28 +25,24 @@ from sklearn.metrics import (
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.tree import DecisionTreeClassifier
 
 
-INPUT_CSV = Path("ml_dataset_2024.csv")
-RESULTS_CSV = Path("model_results_2024.csv")
-FEATURE_IMPORTANCE_CSV = Path("random_forest_feature_importance_2024.csv")
-CONFUSION_MATRIX_PNG = Path("confusion_matrix_random_forest_2024.png")
+ROOT = Path(__file__).resolve().parents[1]
+PROCESSED_DATA_DIR = ROOT / "data" / "processed"
+RESULTS_DIR = ROOT / "results"
 
-TARGET_COLUMN = "Beat_SP500_2024"
+INPUT_CSV = PROCESSED_DATA_DIR / "panel_dataset_2019_2022.csv"
+RESULTS_CSV = RESULTS_DIR / "model_results_panel.csv"
+FEATURE_IMPORTANCE_CSV = RESULTS_DIR / "feature_importance_panel.csv"
+CONFUSION_MATRIX_PNG = RESULTS_DIR / "confusion_matrix_panel_random_forest.png"
+
+TARGET_COLUMN = "Beat_SP500_NextYear"
 RANDOM_STATE = 42
 
-
-NUMERIC_FEATURES = [
-    "ESG Score",
-    "Governance Score",
-    "Environment Score",
-    "Social Score",
-]
-
-CATEGORICAL_FEATURES = [
-    "Sector",
-    "SubIndustry",
-]
+SCORE_FEATURES = ["e_score", "s_score", "g_score", "total_score"]
+YEAR_FEATURES = ["SourceYear"]
+INDUSTRY_FEATURES = ["Sector", "SubIndustry"]
 
 
 def save_csv_with_fallback(df: pd.DataFrame, output_path: Path) -> Path:
@@ -60,7 +56,15 @@ def save_csv_with_fallback(df: pd.DataFrame, output_path: Path) -> Path:
         return fallback_path
 
 
-def build_preprocessor(numeric_features: list[str], categorical_features: list[str]) -> ColumnTransformer:
+def build_preprocessor(
+    numeric_features: list[str],
+    categorical_features: list[str],
+) -> ColumnTransformer:
+    """建立資料前處理流程。
+
+    機器學習模型只能吃數字，所以我們要先處理缺失值、標準化數值欄位，
+    並把產業類別欄位轉成 one-hot encoding。
+    """
     numeric_pipeline = Pipeline(
         steps=[
             ("imputer", SimpleImputer(strategy="median")),
@@ -82,7 +86,13 @@ def build_preprocessor(numeric_features: list[str], categorical_features: list[s
     )
 
 
-def evaluate_model(name: str, model: Pipeline, x_test: pd.DataFrame, y_test: pd.Series) -> dict:
+def evaluate_model(
+    model_name: str,
+    feature_set_name: str,
+    model: Pipeline,
+    x_test: pd.DataFrame,
+    y_test: pd.Series,
+) -> dict:
     predictions = model.predict(x_test)
 
     if hasattr(model, "predict_proba"):
@@ -92,7 +102,8 @@ def evaluate_model(name: str, model: Pipeline, x_test: pd.DataFrame, y_test: pd.
         roc_auc = np.nan
 
     return {
-        "Model": name,
+        "FeatureSet": feature_set_name,
+        "Model": model_name,
         "Accuracy": accuracy_score(y_test, predictions),
         "Precision": precision_score(y_test, predictions, zero_division=0),
         "Recall": recall_score(y_test, predictions, zero_division=0),
@@ -101,7 +112,11 @@ def evaluate_model(name: str, model: Pipeline, x_test: pd.DataFrame, y_test: pd.
     }
 
 
-def get_feature_names(model: Pipeline, numeric_features: list[str], categorical_features: list[str]) -> list[str]:
+def get_feature_names(
+    model: Pipeline,
+    numeric_features: list[str],
+    categorical_features: list[str],
+) -> list[str]:
     preprocessor = model.named_steps["preprocessor"]
     feature_names = list(numeric_features)
 
@@ -112,25 +127,55 @@ def get_feature_names(model: Pipeline, numeric_features: list[str], categorical_
     return feature_names
 
 
-def train_models() -> None:
+def train_panel_models() -> None:
+    RESULTS_DIR.mkdir(exist_ok=True)
+
     df = pd.read_csv(INPUT_CSV)
+
+    # 目標欄位為空代表 Yahoo Finance 沒有抓到可用股價，不能拿來訓練。
     df = df[df[TARGET_COLUMN].notna()].copy()
     df[TARGET_COLUMN] = df[TARGET_COLUMN].astype(int)
 
     feature_sets = {
-        "ESG scores only": (NUMERIC_FEATURES, []),
-        "ESG scores + industry": (NUMERIC_FEATURES, CATEGORICAL_FEATURES),
+        "B1 ESG text scores": (SCORE_FEATURES, []),
+        "B1 ESG text scores + year": (SCORE_FEATURES + YEAR_FEATURES, []),
+        "B2 ESG text scores + industry": (SCORE_FEATURES, INDUSTRY_FEATURES),
+        "B2 ESG text scores + year + industry": (
+            SCORE_FEATURES + YEAR_FEATURES,
+            INDUSTRY_FEATURES,
+        ),
+    }
+
+    models = {
+        "Logistic Regression": LogisticRegression(
+            max_iter=1000,
+            class_weight="balanced",
+            random_state=RANDOM_STATE,
+        ),
+        "Decision Tree": DecisionTreeClassifier(
+            max_depth=5,
+            min_samples_leaf=10,
+            class_weight="balanced",
+            random_state=RANDOM_STATE,
+        ),
+        "Random Forest": RandomForestClassifier(
+            n_estimators=300,
+            max_depth=6,
+            min_samples_leaf=8,
+            class_weight="balanced",
+            random_state=RANDOM_STATE,
+        ),
     }
 
     y = df[TARGET_COLUMN]
     print(f"Loaded {len(df)} usable rows from {INPUT_CSV}")
-    print("Target distribution:")
-    print(y.value_counts().sort_index().to_string())
+    print("\nTarget distribution:")
+    print(y.value_counts().sort_index().rename_axis(TARGET_COLUMN).to_string())
 
     results: list[dict] = []
     best_rf_model: Pipeline | None = None
     best_rf_features: tuple[list[str], list[str]] | None = None
-    best_rf_f1 = -1.0
+    best_rf_score = -1.0
     best_x_test: pd.DataFrame | None = None
     best_y_test: pd.Series | None = None
 
@@ -138,6 +183,7 @@ def train_models() -> None:
         features = numeric_features + categorical_features
         x = df[features]
 
+        # stratify=y 讓 train/test 的 0/1 比例接近，避免測試集剛好太偏。
         x_train, x_test, y_train, y_test = train_test_split(
             x,
             y,
@@ -146,47 +192,41 @@ def train_models() -> None:
             stratify=y,
         )
 
-        preprocessor = build_preprocessor(numeric_features, categorical_features)
-
-        models = {
-            "Logistic Regression": LogisticRegression(
-                max_iter=1000,
-                class_weight="balanced",
-                random_state=RANDOM_STATE,
-            ),
-            "Random Forest": RandomForestClassifier(
-                n_estimators=300,
-                max_depth=5,
-                min_samples_leaf=8,
-                class_weight="balanced",
-                random_state=RANDOM_STATE,
-            ),
-        }
-
         for model_name, classifier in models.items():
             pipeline = Pipeline(
                 steps=[
-                    ("preprocessor", preprocessor),
+                    ("preprocessor", build_preprocessor(numeric_features, categorical_features)),
                     ("classifier", classifier),
                 ]
             )
             pipeline.fit(x_train, y_train)
 
-            display_name = f"{model_name} ({feature_set_name})"
-            metrics = evaluate_model(display_name, pipeline, x_test, y_test)
+            metrics = evaluate_model(
+                model_name=model_name,
+                feature_set_name=feature_set_name,
+                model=pipeline,
+                x_test=x_test,
+                y_test=y_test,
+            )
             results.append(metrics)
 
+            display_name = f"{model_name} ({feature_set_name})"
             print(f"\n{display_name}")
             print(classification_report(y_test, pipeline.predict(x_test), zero_division=0))
 
-            if model_name == "Random Forest" and metrics["F1"] > best_rf_f1:
-                best_rf_f1 = metrics["F1"]
+            # 用 ROC_AUC 挑 Random Forest，是因為它比較像「排序能力」：
+            # 模型能不能把比較可能打敗 S&P 500 的公司排在前面。
+            if model_name == "Random Forest" and metrics["ROC_AUC"] > best_rf_score:
+                best_rf_score = metrics["ROC_AUC"]
                 best_rf_model = pipeline
                 best_rf_features = (numeric_features, categorical_features)
                 best_x_test = x_test
                 best_y_test = y_test
 
-    results_df = pd.DataFrame(results).sort_values("F1", ascending=False)
+    results_df = pd.DataFrame(results).sort_values(
+        ["ROC_AUC", "F1", "Accuracy"],
+        ascending=False,
+    )
     results_path = save_csv_with_fallback(results_df, RESULTS_CSV)
 
     print("\nModel comparison")
@@ -213,7 +253,7 @@ def train_models() -> None:
         display_labels=["Not Beat", "Beat"],
     )
     display.plot(cmap="Blues", values_format="d")
-    plt.title("Random Forest Confusion Matrix")
+    plt.title("Panel Random Forest Confusion Matrix")
     plt.tight_layout()
     plt.savefig(CONFUSION_MATRIX_PNG, dpi=150)
     plt.close()
@@ -223,4 +263,4 @@ def train_models() -> None:
 
 
 if __name__ == "__main__":
-    train_models()
+    train_panel_models()

@@ -27,53 +27,27 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 
-INPUT_CSV = Path("ml_dataset_2024_with_financials.csv")
-RESULTS_CSV = Path("model_results_2024_with_financials.csv")
-FEATURE_IMPORTANCE_CSV = Path("feature_importance_2024_with_financials.csv")
-CONFUSION_MATRIX_PNG = Path("confusion_matrix_2024_with_financials.png")
+ROOT = Path(__file__).resolve().parents[1]
+PROCESSED_DATA_DIR = ROOT / "data" / "processed"
+RESULTS_DIR = ROOT / "results"
+
+INPUT_CSV = PROCESSED_DATA_DIR / "ml_dataset_2024.csv"
+RESULTS_CSV = RESULTS_DIR / "model_results_2024.csv"
+FEATURE_IMPORTANCE_CSV = RESULTS_DIR / "random_forest_feature_importance_2024.csv"
+CONFUSION_MATRIX_PNG = RESULTS_DIR / "confusion_matrix_random_forest_2024.png"
 
 TARGET_COLUMN = "Beat_SP500_2024"
 RANDOM_STATE = 42
 
-ESG_FEATURES = [
+
+NUMERIC_FEATURES = [
     "ESG Score",
     "Governance Score",
     "Environment Score",
     "Social Score",
 ]
 
-FINANCIAL_FEATURES = [
-    "marketCap",
-    "enterpriseValue",
-    "trailingPE",
-    "forwardPE",
-    "priceToBook",
-    "profitMargins",
-    "operatingMargins",
-    "grossMargins",
-    "returnOnEquity",
-    "returnOnAssets",
-    "debtToEquity",
-    "currentRatio",
-    "quickRatio",
-    "revenueGrowth",
-    "earningsGrowth",
-    "totalRevenue",
-    "revenuePerShare",
-    "ebitda",
-    "netIncomeToCommon",
-    "freeCashflow",
-    "operatingCashflow",
-    "totalCash",
-    "totalDebt",
-    "bookValue",
-    "beta",
-    "dividendYield",
-    "payoutRatio",
-    "heldPercentInstitutions",
-]
-
-INDUSTRY_FEATURES = [
+CATEGORICAL_FEATURES = [
     "Sector",
     "SubIndustry",
 ]
@@ -114,7 +88,12 @@ def build_preprocessor(numeric_features: list[str], categorical_features: list[s
 
 def evaluate_model(name: str, model: Pipeline, x_test: pd.DataFrame, y_test: pd.Series) -> dict:
     predictions = model.predict(x_test)
-    probabilities = model.predict_proba(x_test)[:, 1]
+
+    if hasattr(model, "predict_proba"):
+        probabilities = model.predict_proba(x_test)[:, 1]
+        roc_auc = roc_auc_score(y_test, probabilities)
+    else:
+        roc_auc = np.nan
 
     return {
         "Model": name,
@@ -122,7 +101,7 @@ def evaluate_model(name: str, model: Pipeline, x_test: pd.DataFrame, y_test: pd.
         "Precision": precision_score(y_test, predictions, zero_division=0),
         "Recall": recall_score(y_test, predictions, zero_division=0),
         "F1": f1_score(y_test, predictions, zero_division=0),
-        "ROC_AUC": roc_auc_score(y_test, probabilities),
+        "ROC_AUC": roc_auc,
     }
 
 
@@ -142,18 +121,9 @@ def train_models() -> None:
     df = df[df[TARGET_COLUMN].notna()].copy()
     df[TARGET_COLUMN] = df[TARGET_COLUMN].astype(int)
 
-    available_financial_features = [
-        feature for feature in FINANCIAL_FEATURES if feature in df.columns
-    ]
-
     feature_sets = {
-        "ESG only": (ESG_FEATURES, []),
-        "Financial only": (available_financial_features, []),
-        "ESG + industry": (ESG_FEATURES, INDUSTRY_FEATURES),
-        "ESG + financial + industry": (
-            ESG_FEATURES + available_financial_features,
-            INDUSTRY_FEATURES,
-        ),
+        "ESG scores only": (NUMERIC_FEATURES, []),
+        "ESG scores + industry": (NUMERIC_FEATURES, CATEGORICAL_FEATURES),
     }
 
     y = df[TARGET_COLUMN]
@@ -162,9 +132,9 @@ def train_models() -> None:
     print(y.value_counts().sort_index().to_string())
 
     results: list[dict] = []
-    best_model: Pipeline | None = None
-    best_features: tuple[list[str], list[str]] | None = None
-    best_f1 = -1.0
+    best_rf_model: Pipeline | None = None
+    best_rf_features: tuple[list[str], list[str]] | None = None
+    best_rf_f1 = -1.0
     best_x_test: pd.DataFrame | None = None
     best_y_test: pd.Series | None = None
 
@@ -180,6 +150,8 @@ def train_models() -> None:
             stratify=y,
         )
 
+        preprocessor = build_preprocessor(numeric_features, categorical_features)
+
         models = {
             "Logistic Regression": LogisticRegression(
                 max_iter=1000,
@@ -187,7 +159,7 @@ def train_models() -> None:
                 random_state=RANDOM_STATE,
             ),
             "Random Forest": RandomForestClassifier(
-                n_estimators=400,
+                n_estimators=300,
                 max_depth=5,
                 min_samples_leaf=8,
                 class_weight="balanced",
@@ -198,7 +170,7 @@ def train_models() -> None:
         for model_name, classifier in models.items():
             pipeline = Pipeline(
                 steps=[
-                    ("preprocessor", build_preprocessor(numeric_features, categorical_features)),
+                    ("preprocessor", preprocessor),
                     ("classifier", classifier),
                 ]
             )
@@ -211,10 +183,10 @@ def train_models() -> None:
             print(f"\n{display_name}")
             print(classification_report(y_test, pipeline.predict(x_test), zero_division=0))
 
-            if model_name == "Random Forest" and metrics["F1"] > best_f1:
-                best_f1 = metrics["F1"]
-                best_model = pipeline
-                best_features = (numeric_features, categorical_features)
+            if model_name == "Random Forest" and metrics["F1"] > best_rf_f1:
+                best_rf_f1 = metrics["F1"]
+                best_rf_model = pipeline
+                best_rf_features = (numeric_features, categorical_features)
                 best_x_test = x_test
                 best_y_test = y_test
 
@@ -225,27 +197,27 @@ def train_models() -> None:
     print(results_df.to_string(index=False))
     print(f"\nSaved model results to: {results_path}")
 
-    if best_model is None or best_features is None or best_x_test is None or best_y_test is None:
+    if best_rf_model is None or best_rf_features is None or best_x_test is None or best_y_test is None:
         return
 
-    numeric_features, categorical_features = best_features
-    feature_names = get_feature_names(best_model, numeric_features, categorical_features)
-    importances = best_model.named_steps["classifier"].feature_importances_
+    numeric_features, categorical_features = best_rf_features
+    feature_names = get_feature_names(best_rf_model, numeric_features, categorical_features)
+    importances = best_rf_model.named_steps["classifier"].feature_importances_
     importance_df = (
         pd.DataFrame({"Feature": feature_names, "Importance": importances})
         .sort_values("Importance", ascending=False)
-        .head(40)
+        .head(30)
     )
     importance_path = save_csv_with_fallback(importance_df, FEATURE_IMPORTANCE_CSV)
 
-    predictions = best_model.predict(best_x_test)
+    predictions = best_rf_model.predict(best_x_test)
     matrix = confusion_matrix(best_y_test, predictions)
     display = ConfusionMatrixDisplay(
         confusion_matrix=matrix,
         display_labels=["Not Beat", "Beat"],
     )
     display.plot(cmap="Blues", values_format="d")
-    plt.title("Best Random Forest Confusion Matrix")
+    plt.title("Random Forest Confusion Matrix")
     plt.tight_layout()
     plt.savefig(CONFUSION_MATRIX_PNG, dpi=150)
     plt.close()

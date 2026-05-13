@@ -8,10 +8,13 @@ import yfinance as yf
 from tqdm import tqdm
 
 
-INPUT_DATASET_CSV = Path("ml_dataset_2024.csv")
-OUTPUT_FINANCIAL_CSV = Path("financial_features.csv")
-OUTPUT_MERGED_CSV = Path("ml_dataset_2024_with_financials.csv")
-YFINANCE_CACHE_DIR = Path(".yfinance_cache")
+ROOT = Path(__file__).resolve().parents[1]
+PROCESSED_DATA_DIR = ROOT / "data" / "processed"
+
+INPUT_DATASET_CSV = PROCESSED_DATA_DIR / "ml_dataset_2024.csv"
+OUTPUT_FINANCIAL_CSV = PROCESSED_DATA_DIR / "financial_features.csv"
+OUTPUT_MERGED_CSV = PROCESSED_DATA_DIR / "ml_dataset_2024_with_financials.csv"
+YFINANCE_CACHE_DIR = ROOT / ".yfinance_cache"
 
 SLEEP_SECONDS = 0.5
 

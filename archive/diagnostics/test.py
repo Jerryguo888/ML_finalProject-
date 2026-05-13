@@ -8,10 +8,14 @@ import yfinance as yf
 from tqdm import tqdm
 
 
-INPUT_CSV = Path("SP 500 ESG Risk Ratings.csv")
-OUTPUT_DETAIL_CSV = Path("price_fetch_test_detail.csv")
-OUTPUT_SUMMARY_CSV = Path("price_fetch_test_summary.csv")
-YFINANCE_CACHE_DIR = Path(".yfinance_cache")
+ROOT = Path(__file__).resolve().parents[2]
+RAW_DATA_DIR = ROOT / "data" / "raw"
+DIAGNOSTICS_DIR = Path(__file__).resolve().parent
+
+INPUT_CSV = RAW_DATA_DIR / "SP 500 ESG Risk Ratings.csv"
+OUTPUT_DETAIL_CSV = DIAGNOSTICS_DIR / "price_fetch_test_detail.csv"
+OUTPUT_SUMMARY_CSV = DIAGNOSTICS_DIR / "price_fetch_test_summary.csv"
+YFINANCE_CACHE_DIR = ROOT / ".yfinance_cache"
 
 START_DATE = "2023-01-01"
 END_DATE = "2024-01-01"

@@ -8,12 +8,17 @@ import yfinance as yf
 from tqdm import tqdm
 
 
-ESG_CSV = Path("sp500_esg_ceo_info-filtered.csv")
-COMPANIES_CSV = Path("sp500_companies.csv")
+ROOT = Path(__file__).resolve().parents[1]
+RAW_DATA_DIR = ROOT / "data" / "raw"
+INTERIM_DATA_DIR = ROOT / "data" / "interim"
+PROCESSED_DATA_DIR = ROOT / "data" / "processed"
 
-OUTPUT_DATASET_CSV = Path("ml_dataset_2025.csv")
-OUTPUT_PRICE_DETAIL_CSV = Path("price_returns_2025_detail.csv")
-YFINANCE_CACHE_DIR = Path(".yfinance_cache")
+ESG_CSV = RAW_DATA_DIR / "sp500_esg_ceo_info-filtered.csv"
+COMPANIES_CSV = RAW_DATA_DIR / "sp500_companies.csv"
+
+OUTPUT_DATASET_CSV = PROCESSED_DATA_DIR / "ml_dataset_2025.csv"
+OUTPUT_PRICE_DETAIL_CSV = INTERIM_DATA_DIR / "price_returns_2025_detail.csv"
+YFINANCE_CACHE_DIR = ROOT / ".yfinance_cache"
 
 START_DATE = "2025-01-01"
 END_DATE = "2026-01-01"
