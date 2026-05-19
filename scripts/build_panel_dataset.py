@@ -1,3 +1,4 @@
+# 建立 2019-2022 ESG 文本分數的 panel dataset，將永續報告特徵連結到下一年度股價表現。
 from __future__ import annotations # 用於支援型別註解，如 list[str] 和 dict[str, int]。
 
 import time # 控制下載的間隔時間，怕被伺服器擋住

@@ -1,3 +1,4 @@
+# 使用 2024 ESG、產業與財務特徵訓練延伸模型，評估加入財務資訊後是否改善預測。
 from __future__ import annotations
 
 from pathlib import Path

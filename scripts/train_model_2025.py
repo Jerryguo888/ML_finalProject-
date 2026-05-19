@@ -1,3 +1,4 @@
+# 使用 2025 ESG 與產業特徵訓練分類模型，作為跨年度延伸比較或驗證。
 from __future__ import annotations
 
 from pathlib import Path

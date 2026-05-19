@@ -1,3 +1,4 @@
+# 從 Yahoo Finance 擷取 2024 公司財務特徵，並合併到既有 ESG 股價資料集做延伸實驗。
 from __future__ import annotations
 
 import time

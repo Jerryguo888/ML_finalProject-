@@ -1,3 +1,4 @@
+# 建立 2024 年 ESG、公司產業資訊與股價報酬資料集，並產生是否打敗 S&P 500 的分類目標。
 from __future__ import annotations
 
 import time

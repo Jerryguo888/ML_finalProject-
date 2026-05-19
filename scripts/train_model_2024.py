@@ -1,3 +1,4 @@
+# 使用 2024 ESG 與產業特徵訓練分類模型，比較 Logistic Regression 與 Random Forest 的預測表現。
 from __future__ import annotations
 
 from pathlib import Path

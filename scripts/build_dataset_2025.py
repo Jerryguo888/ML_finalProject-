@@ -1,3 +1,4 @@
+# 建立 2025 年 ESG、公司產業資訊與股價報酬資料集，用於延伸驗證是否打敗 S&P 500。
 from __future__ import annotations
 
 import time
