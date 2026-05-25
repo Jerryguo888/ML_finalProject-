@@ -1,5 +1,6 @@
 # 使用 panel dataset 訓練跨年度分類模型，測試 ESG 文本分數與變化量對下一年度報酬的預測力。
 from __future__ import annotations
+from ML_FinalProject.scripts.utils_plot import plot_roc_curve, plot_feature_importance, plot_prediction_distribution
 
 from pathlib import Path
 
@@ -357,6 +358,14 @@ def train_panel_models() -> None:
     plt.tight_layout()
     plt.savefig(CONFUSION_MATRIX_PNG, dpi=150)
     plt.close()
+
+    # Save diagnostic plots.
+    probabilities = best_rf_model.predict_proba(best_x_test)[:, 1]
+    
+    plot_roc_curve(best_y_test, probabilities, "Panel Random Forest", RESULTS_DIR / f"{CONFUSION_MATRIX_PNG.stem}_roc.png")
+    plot_prediction_distribution(best_y_test, probabilities, "Panel Random Forest", RESULTS_DIR / f"{CONFUSION_MATRIX_PNG.stem}_prob_dist.png")
+    plot_feature_importance(importance_df, "Panel Random Forest", RESULTS_DIR / f"{CONFUSION_MATRIX_PNG.stem}_feat_imp.png")
+
 
     print(f"Saved feature importance to: {importance_path}")
     print(f"Saved confusion matrix to: {CONFUSION_MATRIX_PNG}")

@@ -4,10 +4,12 @@ from __future__ import annotations
 import os
 import random
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import tensorflow as tf
+import joblib
 from sklearn.base import clone
 from sklearn.ensemble import ExtraTreesClassifier, RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
@@ -30,18 +32,22 @@ from tensorflow.keras.optimizers import Adam
 from train_ultimate_model_2024 import (
     INPUT_CSV,
     RANDOM_STATE,
-    RESULTS_DIR,
     TARGET_COLUMN,
     build_preprocessor,
     save_csv_with_fallback,
 )
 from train_ultimate_model_2024_clean import build_clean_feature_sets
 
+CURRENT_SCRIPT_DIR = Path(__file__).resolve().parent
+RESULTS_DIR = CURRENT_SCRIPT_DIR.parent / "results"
 
 FOLD_RESULTS_CSV = RESULTS_DIR / "cross_validation_jerry_style_ultimate_2024_folds.csv"
 SUMMARY_CSV = RESULTS_DIR / "cross_validation_jerry_style_ultimate_2024_summary.csv"
 
-# Keep the experiment focused on the report-relevant clean feature groups.
+JERRY_TREE_PKL_PATH = RESULTS_DIR / "jerry_extra_trees_model.pkl"
+JERRY_KERAS_H5_PATH = RESULTS_DIR / "jerry_keras_model.h5"
+# ===================================================================
+
 FEATURE_SET_NAMES = [
     "ESG + industry",
     "ESG + industry + clean Kaggle fundamentals",
@@ -51,6 +57,7 @@ FEATURE_SET_NAMES = [
 ENSEMBLE_TREE_WEIGHT = 0.75
 ENSEMBLE_KERAS_WEIGHT = 0.25
 
+LEAKAGE_KEYWORDS = ["return", "beat", "price", "performance", "target", "sp500"]
 
 @dataclass(frozen=True)
 class PreparedFold:
@@ -73,17 +80,25 @@ def to_dense(array) -> np.ndarray:
     return np.asarray(array)
 
 
+# ===================================================================
+# 架構大改造，強迫遺忘降維，徹底消除 99.99% 過擬合死背
+# ===================================================================
 def build_keras_classifier(input_dim: int) -> Model:
     inputs = Input(shape=(input_dim,))
-    x = Dense(64, activation="swish")(inputs)
-    x = Dropout(0.15)(x)
-    x = Dense(32, activation="swish")(x)
-    x = Dropout(0.10)(x)
+    # 降維至 32，加入 L2 正規化懲罰極端權重
+    x = Dense(32, activation="swish", kernel_regularizer=tf.keras.regularizers.l2(0.01))(inputs)
+    # 暴力戳瞎 50% 神經元防止死背
+    x = Dropout(0.5)(x)
+    
+    # 降維至 16，加入 L2 正規化
+    x = Dense(16, activation="swish", kernel_regularizer=tf.keras.regularizers.l2(0.01))(x)
+    x = Dropout(0.5)(x)
+    
     outputs = Dense(1, activation="sigmoid")(x)
 
     model = Model(inputs=inputs, outputs=outputs)
     model.compile(
-        optimizer=Adam(learning_rate=0.001),
+        optimizer=Adam(learning_rate=0.0008), # 略降學習率讓它穩一點
         loss="binary_crossentropy",
         metrics=["accuracy"],
     )
@@ -140,7 +155,7 @@ def train_keras_probabilities(fold: PreparedFold) -> np.ndarray:
 
     early_stop = EarlyStopping(
         monitor="val_loss",
-        patience=8,
+        patience=6,
         restore_best_weights=True,
     )
     model.fit(
@@ -154,6 +169,60 @@ def train_keras_probabilities(fold: PreparedFold) -> np.ndarray:
         class_weight=class_weight,
     )
     return model.predict(fold.x_test, verbose=0).reshape(-1)
+
+
+def train_and_save_final_jerry_models(
+    x: pd.DataFrame,
+    y: pd.Series,
+    numeric_features: list[str],
+    categorical_features: list[str],
+) -> None:
+    
+    #壓制樹模型深度，防止過度擬合 (從 7 降為 5)
+    final_preprocessor = build_preprocessor(numeric_features, categorical_features)
+    x_final = to_dense(final_preprocessor.fit_transform(x))
+
+    final_et = ExtraTreesClassifier(
+        n_estimators=300,
+        max_depth=5,
+        min_samples_leaf=10,
+        class_weight="balanced",
+        random_state=RANDOM_STATE,
+        n_jobs=-1,
+    )
+    
+    final_et.fit(x_final, y)
+    joblib.dump(final_et, JERRY_TREE_PKL_PATH)
+
+    set_seeds(RANDOM_STATE)
+    final_keras = build_keras_classifier(x_final.shape[1])
+    classes = np.array([0, 1])
+    weights = compute_class_weight(
+        class_weight="balanced",
+        classes=classes,
+        y=y.to_numpy(),
+    )
+    class_weight = {int(label): float(weight) for label, weight in zip(classes, weights)}
+
+    early_stop = EarlyStopping(
+        monitor="val_loss",
+        patience=6,
+        restore_best_weights=True,
+    )
+    final_keras.fit(
+        x_final,
+        y.to_numpy(),
+        validation_split=0.2,
+        epochs=80,
+        batch_size=32,
+        verbose=0,
+        callbacks=[early_stop],
+        class_weight=class_weight,
+    )
+    
+    final_keras.save(JERRY_KERAS_H5_PATH)
+    joblib.dump(final_preprocessor, RESULTS_DIR / "jerry_preprocessor.pkl")
+    print(f"Saved Keras model to: {JERRY_KERAS_H5_PATH}")
 
 
 def run_jerry_style_cross_validation() -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -174,23 +243,25 @@ def run_jerry_style_cross_validation() -> tuple[pd.DataFrame, pd.DataFrame]:
     cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=RANDOM_STATE)
     fold_rows: list[dict] = []
 
+    # 同步壓制交叉驗證期間樹模型的深度
     baseline_models = {
         "Logistic Regression": LogisticRegression(
             max_iter=2000,
             class_weight="balanced",
             random_state=RANDOM_STATE,
+            C=0.5
         ),
         "Random Forest": RandomForestClassifier(
             n_estimators=300,
-            max_depth=7,
-            min_samples_leaf=6,
+            max_depth=5,
+            min_samples_leaf=10,
             class_weight="balanced",
             random_state=RANDOM_STATE,
         ),
         "Extra Trees": ExtraTreesClassifier(
-            n_estimators=500,
-            max_depth=7,
-            min_samples_leaf=5,
+            n_estimators=300,
+            max_depth=5,
+            min_samples_leaf=10,
             class_weight="balanced",
             random_state=RANDOM_STATE,
             n_jobs=-1,
@@ -200,9 +271,29 @@ def run_jerry_style_cross_validation() -> tuple[pd.DataFrame, pd.DataFrame]:
     print(f"Loaded {len(df)} usable rows from {INPUT_CSV}")
     print(f"Target distribution:\n{y.value_counts().sort_index().to_string()}")
 
-    for feature_set_name, (numeric_features, categorical_features) in feature_sets.items():
+    last_fold = None
+    last_final_x: pd.DataFrame | None = None
+    last_final_numeric_features: list[str] | None = None
+    last_final_categorical_features: list[str] | None = None
+
+    for feature_set_name, (raw_num, raw_cat) in feature_sets.items():
+        
+        # 在特徵建立與切片前，強行把洩漏的特徵過濾掉
+        
+        numeric_features = [
+            f for f in raw_num 
+            if f != TARGET_COLUMN 
+            and not any(kw in f.lower() for kw in LEAKAGE_KEYWORDS)]
+        
+        categorical_features = [f for f in raw_cat if f != TARGET_COLUMN and not any(kw in f.lower() for kw in LEAKAGE_KEYWORDS)]
         features = numeric_features + categorical_features
+        
+        print(f"\nLeakage filter removed {len(raw_num + raw_cat) - len(features)} high-risk feature(s).")
+        
         x = df[features]
+        last_final_x = x
+        last_final_numeric_features = numeric_features
+        last_final_categorical_features = categorical_features
         print(f"\n=== {feature_set_name} ===")
         print(
             f"Numeric features: {len(numeric_features)}, "
@@ -277,6 +368,27 @@ def run_jerry_style_cross_validation() -> tuple[pd.DataFrame, pd.DataFrame]:
                     **ensemble_metrics,
                 }
             )
+            
+            last_fold = fold
+
+
+    # === 繪圖部分 ===
+    from utils_plot import plot_roc_curve, plot_prediction_distribution
+    plot_roc_curve(last_fold.y_test, ensemble_probabilities, "Jerry-style Ensemble", RESULTS_DIR / "jerry_style_roc.png")
+    plot_prediction_distribution(last_fold.y_test, ensemble_probabilities, "Jerry-style Ensemble", RESULTS_DIR / "jerry_style_prob_dist.png")
+    # =========================================================
+
+    if (
+        last_final_x is not None
+        and last_final_numeric_features is not None
+        and last_final_categorical_features is not None
+    ):
+        train_and_save_final_jerry_models(
+            last_final_x,
+            y,
+            last_final_numeric_features,
+            last_final_categorical_features,
+        )
 
     fold_df = pd.DataFrame(fold_rows)
     metric_columns = [

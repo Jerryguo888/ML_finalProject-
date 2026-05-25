@@ -1,0 +1,120 @@
+﻿FeatureSet,Feature,Importance
+ESG + industry,ESG Score,0.019265158398804487
+ESG + industry,Governance Score,0.41979846685499395
+ESG + industry,Environment Score,0.22762809818893748
+ESG + industry,Social Score,0.046384540294164285
+ESG + industry,Sector_Communication Services,0.2535527050002284
+ESG + industry,Sector_Consumer Discretionary,0.6230174619765583
+ESG + industry,Sector_Consumer Staples,0.3315369147018682
+ESG + industry,Sector_Energy,0.25369244342112507
+ESG + industry,Sector_Financials,0.700495177528654
+ESG + industry,Sector_Health Care,1.0923814558404847
+ESG + industry,Sector_Industrials,0.30380075546081825
+ESG + industry,Sector_Information Technology,0.26835710034817367
+ESG + industry,Sector_Materials,0.5482632759261759
+ESG + industry,Sector_Real Estate,0.312249936308524
+ESG + industry,Sector_Utilities,0.12654150333610378
+ESG + industry,SubIndustry_Aerospace & Defense,0.19885611378489038
+ESG + industry,SubIndustry_Agricultural & Farm Machinery,0.18330766155553355
+ESG + industry,SubIndustry_Agricultural Products & Services,0.13907230763155168
+ESG + industry,SubIndustry_Air Freight & Logistics,0.16174199489563515
+ESG + industry,SubIndustry_Apparel Retail,0.09224075390649782
+ESG + industry,"SubIndustry_Apparel, Accessories & Luxury Goods",0.30831677350500725
+ESG + industry,SubIndustry_Application Software,0.3032519127216285
+ESG + industry,SubIndustry_Asset Management & Custody Banks,0.04911607677717221
+ESG + industry,SubIndustry_Automobile Manufacturers,0.03694382876094209
+ESG + industry,SubIndustry_Automotive Parts & Equipment,0.18799388060397385
+ESG + industry,SubIndustry_Automotive Retail,0.3060090573726105
+ESG + industry,SubIndustry_Biotechnology,0.5464269903469638
+ESG + industry,SubIndustry_Brewers,0.10450976959687623
+ESG + industry,SubIndustry_Broadline Retail,0.22360657747871346
+ESG + industry,SubIndustry_Building Products,0.3449321629967485
+ESG + industry,SubIndustry_Cable & Satellite,0.2039966974941476
+ESG + industry,SubIndustry_Cargo Ground Transportation,0.15447666219048733
+ESG + industry,SubIndustry_Casinos & Gaming,0.4953618648399365
+ESG + industry,SubIndustry_Communications Equipment,0.33167797908266433
+ESG + industry,SubIndustry_Computer & Electronics Retail,0.18290283998330556
+ESG + industry,SubIndustry_Construction & Engineering,0.5313338001859574
+ESG + industry,SubIndustry_Construction Machinery & Heavy Transportation Equipment,0.09558471293451595
+ESG + industry,SubIndustry_Construction Materials,0.09417147202104657
+ESG + industry,SubIndustry_Consumer Electronics,0.30433469774888816
+ESG + industry,SubIndustry_Consumer Finance,0.39642484272971434
+ESG + industry,SubIndustry_Consumer Staples Merchandise Retail,0.412510122171831
+ESG + industry,SubIndustry_Copper,0.06150480509090348
+ESG + industry,SubIndustry_Data Center REITs,0.3861080142269342
+ESG + industry,SubIndustry_Data Processing & Outsourced Services,0.19146007124384432
+ESG + industry,SubIndustry_Distillers & Vintners,0.18272435965829684
+ESG + industry,SubIndustry_Diversified Banks,0.18748221575822868
+ESG + industry,SubIndustry_Diversified Support Services,0.39165490139522036
+ESG + industry,SubIndustry_Electric Utilities,0.15596756590264882
+ESG + industry,SubIndustry_Electrical Components & Equipment,0.2801652023893586
+ESG + industry,SubIndustry_Electronic Components,0.5446104134968122
+ESG + industry,SubIndustry_Electronic Equipment & Instruments,0.29416090430322855
+ESG + industry,SubIndustry_Electronic Manufacturing Services,0.13396484949622192
+ESG + industry,SubIndustry_Environmental & Facilities Services,0.36997511249552245
+ESG + industry,SubIndustry_Fertilizers & Agricultural Chemicals,0.1645666042909876
+ESG + industry,SubIndustry_Financial Exchanges & Data,0.4746062497640994
+ESG + industry,SubIndustry_Food Distributors,0.10131082129911405
+ESG + industry,SubIndustry_Food Retail,0.45801407439437514
+ESG + industry,SubIndustry_Gas Utilities,0.11000220829808717
+ESG + industry,SubIndustry_Health Care Distributors,0.18494692798431053
+ESG + industry,SubIndustry_Health Care Equipment,0.4929480603790722
+ESG + industry,SubIndustry_Health Care Facilities,0.19500698091952307
+ESG + industry,SubIndustry_Health Care REITs,0.32955109896109486
+ESG + industry,SubIndustry_Health Care Services,0.12794553329018832
+ESG + industry,SubIndustry_Health Care Supplies,0.07581111194814451
+ESG + industry,SubIndustry_Home Improvement Retail,0.14784813265587218
+ESG + industry,SubIndustry_Homebuilding,0.4342397538555208
+ESG + industry,"SubIndustry_Hotels, Resorts & Cruise Lines",1.0919774903456214
+ESG + industry,SubIndustry_Household Products,0.21506653169733791
+ESG + industry,SubIndustry_Human Resource & Employment Services,0.11636422307253295
+ESG + industry,SubIndustry_IT Consulting & Other Services,0.07652094864909116
+ESG + industry,SubIndustry_Independent Power Producers & Energy Traders,0.37736243548883835
+ESG + industry,SubIndustry_Industrial Conglomerates,0.132884968576459
+ESG + industry,SubIndustry_Industrial Machinery & Supplies & Components,0.5086462014198095
+ESG + industry,SubIndustry_Industrial REITs,0.09730160661016587
+ESG + industry,SubIndustry_Insurance Brokers,0.23775151438457595
+ESG + industry,SubIndustry_Integrated Telecommunication Services,0.12693632579029304
+ESG + industry,SubIndustry_Interactive Home Entertainment,0.15844394394229652
+ESG + industry,SubIndustry_Interactive Media & Services,0.2868342167106446
+ESG + industry,SubIndustry_Internet Services & Infrastructure,0.18410804825069574
+ESG + industry,SubIndustry_Investment Banking & Brokerage,0.21397460572743965
+ESG + industry,SubIndustry_Leisure Products,0.17857874549316716
+ESG + industry,SubIndustry_Life & Health Insurance,0.3570064030170502
+ESG + industry,SubIndustry_Life Sciences Tools & Services,0.20652102742580353
+ESG + industry,SubIndustry_Managed Health Care,0.15828630888252876
+ESG + industry,"SubIndustry_Metal, Glass & Plastic Containers",0.06766430059074523
+ESG + industry,SubIndustry_Movies & Entertainment,0.20222280393573508
+ESG + industry,SubIndustry_Multi-Family Residential REITs,0.45422290511245555
+ESG + industry,SubIndustry_Multi-Sector Holdings,0.10832065670520008
+ESG + industry,SubIndustry_Multi-Utilities,0.5498692964295038
+ESG + industry,SubIndustry_Multi-line Insurance,0.3149724754110313
+ESG + industry,SubIndustry_Office REITs,0.22335329359000117
+ESG + industry,SubIndustry_Oil & Gas Equipment & Services,0.2826636177217787
+ESG + industry,SubIndustry_Oil & Gas Exploration & Production,0.5108035219377864
+ESG + industry,SubIndustry_Oil & Gas Refining & Marketing,0.20008880625277778
+ESG + industry,SubIndustry_Oil & Gas Storage & Transportation,1.2472483893334685
+ESG + industry,SubIndustry_Packaged Foods & Meats,0.5023757839966402
+ESG + industry,SubIndustry_Paper & Plastic Packaging Products & Materials,0.5095869087034661
+ESG + industry,SubIndustry_Passenger Airlines,0.5221961688586385
+ESG + industry,SubIndustry_Personal Care Products,0.12469781917819489
+ESG + industry,SubIndustry_Pharmaceuticals,0.3086950981951765
+ESG + industry,SubIndustry_Property & Casualty Insurance,0.22446884105308332
+ESG + industry,SubIndustry_Rail Transportation,0.21748137283770286
+ESG + industry,SubIndustry_Regional Banks,0.5433478430998171
+ESG + industry,SubIndustry_Research & Consulting Services,0.3681952642194588
+ESG + industry,SubIndustry_Restaurants,0.11348649970994647
+ESG + industry,SubIndustry_Retail REITs,0.09909880910369158
+ESG + industry,SubIndustry_Semiconductor Materials & Equipment,0.3619570867815231
+ESG + industry,SubIndustry_Semiconductors,0.2720769173351703
+ESG + industry,SubIndustry_Soft Drinks & Non-alcoholic Beverages,0.24142343382933382
+ESG + industry,SubIndustry_Specialty Chemicals,0.43141026046151676
+ESG + industry,SubIndustry_Steel,0.23853274217444254
+ESG + industry,SubIndustry_Systems Software,0.2456193133836241
+ESG + industry,SubIndustry_Technology Distributors,0.12998238016452557
+ESG + industry,"SubIndustry_Technology Hardware, Storage & Peripherals",0.2959686166439007
+ESG + industry,SubIndustry_Telecom Tower REITs,0.2825886199527633
+ESG + industry,SubIndustry_Timber REITs,0.06954143333485917
+ESG + industry,SubIndustry_Tobacco,0.4091197156192716
+ESG + industry,SubIndustry_Trading Companies & Distributors,0.1738481838055014
+ESG + industry,SubIndustry_Transaction & Payment Processing Services,0.01557413696005207

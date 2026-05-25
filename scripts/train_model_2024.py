@@ -1,6 +1,9 @@
 # 使用 2024 ESG 與產業特徵訓練分類模型，比較 Logistic Regression 與 Random Forest 的預測表現。
 from __future__ import annotations
 
+import joblib
+from utils_plot import plot_roc_curve, plot_feature_importance, plot_prediction_distribution
+
 from pathlib import Path
 
 import matplotlib
@@ -26,7 +29,7 @@ from sklearn.metrics import (
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
-
+import joblib
 
 ROOT = Path(__file__).resolve().parents[1]
 PROCESSED_DATA_DIR = ROOT / "data" / "processed"
@@ -176,7 +179,7 @@ def train_models() -> None:
                 ]
             )
             pipeline.fit(x_train, y_train)
-
+          
             display_name = f"{model_name} ({feature_set_name})"
             metrics = evaluate_model(display_name, pipeline, x_test, y_test)
             results.append(metrics)
@@ -222,6 +225,19 @@ def train_models() -> None:
     plt.tight_layout()
     plt.savefig(CONFUSION_MATRIX_PNG, dpi=150)
     plt.close()
+
+    # Save diagnostic plots.
+    probabilities = best_rf_model.predict_proba(best_x_test)[:, 1]
+    
+    plot_roc_curve(best_y_test, probabilities, "Random Forest", RESULTS_DIR / f"{CONFUSION_MATRIX_PNG.stem}_roc.png")
+    plot_prediction_distribution(best_y_test, probabilities, "Random Forest", RESULTS_DIR / f"{CONFUSION_MATRIX_PNG.stem}_prob_dist.png")
+    plot_feature_importance(importance_df, "Random Forest", RESULTS_DIR / f"{CONFUSION_MATRIX_PNG.stem}_feat_imp.png")
+
+
+    # === 把最強的模型存成 pkl 檔給後端用 ===
+    model_save_path = RESULTS_DIR / "best_rf_model.pkl"
+    joblib.dump(best_rf_model, model_save_path)
+    print(f"模型打包成功！已經存到：{model_save_path}")
 
     print(f"Saved feature importance to: {importance_path}")
     print(f"Saved confusion matrix to: {CONFUSION_MATRIX_PNG}")

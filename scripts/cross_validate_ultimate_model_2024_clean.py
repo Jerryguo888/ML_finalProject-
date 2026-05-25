@@ -30,6 +30,7 @@ from train_ultimate_model_2024_clean import build_clean_feature_sets
 
 FOLD_RESULTS_CSV = RESULTS_DIR / "cross_validation_ultimate_2024_clean_folds.csv"
 SUMMARY_CSV = RESULTS_DIR / "cross_validation_ultimate_2024_clean_summary.csv"
+LEAKAGE_KEYWORDS = ["return", "beat", "price", "performance", "target", "sp500"]
 
 
 def build_models() -> dict[str, object]:
@@ -82,7 +83,19 @@ def run_cross_validation() -> tuple[pd.DataFrame, pd.DataFrame]:
 
     fold_rows: list[dict] = []
 
-    for feature_set_name, (numeric_features, categorical_features) in feature_sets.items():
+    for feature_set_name, (raw_numeric, raw_categorical) in feature_sets.items():
+        numeric_features = [
+            feature
+            for feature in raw_numeric
+            if feature != TARGET_COLUMN
+            and not any(keyword in feature.lower() for keyword in LEAKAGE_KEYWORDS)
+        ]
+        categorical_features = [
+            feature
+            for feature in raw_categorical
+            if feature != TARGET_COLUMN
+            and not any(keyword in feature.lower() for keyword in LEAKAGE_KEYWORDS)
+        ]
         features = numeric_features + categorical_features
         x = df[features]
 

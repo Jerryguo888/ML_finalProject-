@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESG 雙核 AI 量化決策控制台</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg: #f5f4f0;
+            --surface: #ffffff;
+            --surface2: #f0eeea;
+            --border: #e2dfd9;
+            --accent: #2d6a4f;
+            --accent-soft: #e8f4ef;
+            --accent-blue: #2563a8;
+            --accent-blue-soft: #eaf1fb;
+            --text: #1c1917;
+            --text-muted: #78716c;
+            --text-light: #a8a29e;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Noto Sans TC', sans-serif;
+        }
+
+        .glass-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+        }
+
+        .nav-tab {
+            transition: all 0.2s ease;
+            border-bottom: 2px solid transparent;
+            color: var(--text-muted);
+        }
+
+        .nav-tab:hover {
+            color: var(--text);
+        }
+
+        .nav-tab.active {
+            color: var(--accent);
+            border-bottom: 2px solid var(--accent);
+        }
+
+        .chart-btn {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            transition: all 0.2s;
+            border-radius: 6px;
+        }
+
+        .chart-btn:hover {
+            background: var(--accent-soft);
+            color: var(--accent);
+            border-color: #b7d9c9;
+        }
+
+        .chart-btn.active {
+            background: var(--accent);
+            color: #fff;
+            font-weight: 600;
+            border-color: var(--accent);
+        }
+
+        .status-dot {
+            width: 7px; height: 7px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: pulse 2.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; } 50% { opacity: 0.35; } 100% { opacity: 1; }
+        }
+
+        input[type="range"] {
+            accent-color: var(--accent);
+        }
+
+        .matrix-cell {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        select, input[type="number"] {
+            background: var(--surface2) !important;
+            border-color: var(--border) !important;
+            color: var(--text) !important;
+        }
+
+        select:focus, input:focus {
+            border-color: #9ec9b4 !important;
+            outline: none;
+        }
+
+        select option {
+            background: #fff;
+            color: var(--text);
+        }
+    </style>
+</head>
+<body class="p-6">
+
+    <div class="max-w-7xl mx-auto">
+        <header class="flex justify-between items-center mb-8 border-b border-stone-200 pb-6">
+            <div>
+                <h1 class="text-2xl font-bold text-stone-800">
+                    ESG 雙核 AI 量化決策控制台
+                </h1>
+                <p class="text-stone-400 font-mono text-xs mt-1 tracking-wider">S&P 500 ESG RETURN PREDICTION SYSTEM</p>
+            </div>
+            <div class="flex items-center gap-2 bg-white px-4 py-2 rounded-full border border-stone-200">
+                <div class="status-dot"></div>
+                <span class="text-xs font-mono text-stone-500">ONLINE</span>
+            </div>
+        </header>
+
+        <div class="flex gap-8 mb-8 text-sm font-medium border-b border-stone-200 pb-1">
+            <button onclick="switchMainTab('inference')" id="tab-inference" class="nav-tab active pb-2 flex items-center gap-2">
+                <i class="fa-solid fa-sliders text-sm"></i> 決策推論沙盒
+            </button>
+            <button onclick="switchMainTab('clean-report')" id="tab-clean-report" class="nav-tab pb-2 flex items-center gap-2">
+                <i class="fa-solid fa-chart-line text-sm"></i> Clean Ultimate 評估
+            </button>
+            <button onclick="switchMainTab('model-pk')" id="tab-model-pk" class="nav-tab pb-2 flex items-center gap-2">
+                <i class="fa-solid fa-scale-balanced text-sm"></i> Model PK
+            </button>
+            <button onclick="switchMainTab('jerry-report')" id="tab-jerry-report" class="nav-tab pb-2 flex items-center gap-2">
+                <i class="fa-solid fa-layer-group text-sm"></i> Jerry-Style 評估
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <div id="left-control-panel" class="lg:col-span-4 glass-panel p-6 self-start space-y-4">
+                <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+                    <h3 class="text-stone-500 text-xs font-bold tracking-widest uppercase">推論參數</h3>
+                    <span class="text-xs font-mono text-stone-400" id="mode-badge">SANDBOX READY</span>
+                </div>
+                
+                <div>
+                    <label class="block text-xs text-stone-500 font-semibold mb-2">預測核心演算法</label>
+                    <select id="sandbox-model-selector" onchange="toggleSandboxWeights()" class="w-full rounded-lg px-4 py-3 font-mono text-sm focus:outline-none border" style="background:var(--surface2);border-color:var(--border);color:var(--accent)">
+                        <option value="random_forest" selected>Clean Random Forest (隨機森林)</option>
+                        <option value="decision_tree">Clean Decision Tree (決策樹)</option>
+                        <option value="logistic_regression">Clean Logistic Regression (邏輯斯迴歸)</option>
+                        <option value="jerry_ensemble">Jerry Style Ensemble (混合融合雙核)</option>
+                    </select>
+                </div>
+
+                <div id="jerry-weight-box" class="rounded-xl border p-4 hidden" style="background:var(--accent-soft);border-color:#c5e0d2">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-xs font-semibold" style="color:var(--accent)">樹模型融合權重 (Extra Trees)</span>
+                        <span class="font-mono text-xs font-bold" style="color:var(--accent)" id="weight-val">75%</span>
+                    </div>
+                    <input type="range" id="jerry-weight" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer" value="75" min="0" max="100" oninput="document.getElementById('weight-val').innerText = this.value + '%'; resetSandboxLists('Model settings changed. Run inference to refresh.')">
+                </div>
+
+                <div class="border-t border-stone-100 pt-2 space-y-4">
+                    <div>
+                        <label class="block text-xs text-stone-500 mb-2">產業板塊 SECTOR</label>
+                        <select id="sector" class="w-full rounded-lg px-4 py-3 text-sm focus:outline-none border" style="background:var(--surface2);border-color:var(--border);color:var(--text)"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-stone-500 mb-2">ESG 總得分 (0-100)</label>
+                        <input type="number" id="esg_score" value="75" min="0" max="100" step="1" class="w-full rounded-lg px-4 py-3 font-mono text-sm focus:outline-none border" style="background:var(--surface2);border-color:var(--border);color:var(--accent)">
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-stone-400 mb-1">ENV 環境</label>
+                            <input type="number" id="env_score" value="80" min="0" max="100" step="1" class="w-full rounded-lg px-2 py-2 text-xs text-center border focus:outline-none" style="background:var(--surface2);border-color:var(--border)">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-stone-400 mb-1">SOC 社會</label>
+                            <input type="number" id="soc_score" value="70" min="0" max="100" step="1" class="w-full rounded-lg px-2 py-2 text-xs text-center border focus:outline-none" style="background:var(--surface2);border-color:var(--border)">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-stone-400 mb-1">GOV 治理</label>
+                            <input type="number" id="gov_score" value="78" min="0" max="100" step="1" class="w-full rounded-lg px-2 py-2 text-xs text-center border focus:outline-none" style="background:var(--surface2);border-color:var(--border)">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-stone-500 mb-2">歷史打敗大盤率 (0.0 - 1.0)</label>
+                        <input type="number" id="hist_beat_rate" value="0.55" step="0.01" class="w-full rounded-lg px-4 py-3 text-sm font-mono border focus:outline-none" style="background:var(--surface2);border-color:var(--border)">
+                    </div>
+                    <div class="border-t border-stone-100 pt-4 space-y-3">
+                        <div class="text-[11px] font-bold tracking-widest uppercase" style="color:var(--accent)">High-impact factors</div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10px] text-stone-400 mb-1">ESG 歷史低點</label>
+                                <input type="number" id="esg_min_score" value="65" min="0" max="100" step="1" class="w-full rounded-lg px-2 py-2 text-xs text-center border focus:outline-none" style="background:var(--surface2);border-color:var(--border)">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-stone-400 mb-1">營收成長 YoY %</label>
+                                <input type="number" id="revenue_growth_yoy" value="7.2" step="0.1" class="w-full rounded-lg px-2 py-2 text-xs text-center border focus:outline-none" style="background:var(--surface2);border-color:var(--border)">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-stone-400 mb-1">每股現金</label>
+                                <input type="number" id="cash_per_share" value="4.46" step="0.01" class="w-full rounded-lg px-2 py-2 text-xs text-center border focus:outline-none" style="background:var(--surface2);border-color:var(--border)">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-stone-400 mb-1">Beta</label>
+                                <input type="number" id="beta" value="1.04" step="0.01" class="w-full rounded-lg px-2 py-2 text-xs text-center border focus:outline-none" style="background:var(--surface2);border-color:var(--border)">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-stone-400 mb-1">營收 TTM 十億美元</label>
+                                <input type="number" id="revenue_ttm_billion" value="13.51" step="0.01" class="w-full rounded-lg px-2 py-2 text-xs text-center border focus:outline-none" style="background:var(--surface2);border-color:var(--border)">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-stone-400 mb-1">負債權益比</label>
+                                <input type="number" id="debt_to_equity" value="0.74" step="0.01" class="w-full rounded-lg px-2 py-2 text-xs text-center border focus:outline-none" style="background:var(--surface2);border-color:var(--border)">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-stone-400 mb-1">淨利率 %</label>
+                                <input type="number" id="net_profit_margin" value="12.75" step="0.1" class="w-full rounded-lg px-2 py-2 text-xs text-center border focus:outline-none" style="background:var(--surface2);border-color:var(--border)">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-stone-400 mb-1">營業利益率 %</label>
+                                <input type="number" id="operating_margin" value="17.25" step="0.1" class="w-full rounded-lg px-2 py-2 text-xs text-center border focus:outline-none" style="background:var(--surface2);border-color:var(--border)">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="run-btn" onclick="handleInference()" class="w-full font-bold py-3.5 rounded-xl transition flex justify-center items-center gap-2 text-sm" style="background:var(--accent);color:#fff">
+                    <i class="fa-solid fa-play text-xs"></i> 啟動核心推論運算
+                </button>
+            </div>
+
+            <div id="right-display-container" class="lg:col-span-8 space-y-8">
+                
+                <div id="pane-inference" class="main-pane">
+                    <div class="glass-panel p-8 min-h-[500px] flex flex-col justify-center items-center text-center relative overflow-hidden">
+                        <div id="idle-msg">
+                            <div class="w-12 h-12 rounded-full mb-6 mx-auto flex items-center justify-center" style="background:var(--accent-soft)">
+                                <i class="fa-solid fa-chart-simple text-lg" style="color:var(--accent)"></i>
+                            </div>
+                            <h2 class="text-lg text-stone-500 font-semibold">等待推論指令</h2>
+                            <p class="text-stone-400 mt-2 text-sm">請於左側設定演算法與指標，點擊「啟動核心推論運算」</p>
+                        </div>
+
+                        <div id="result-display" class="hidden w-full max-w-lg space-y-6">
+                            <div class="border-b border-stone-100 pb-4">
+                                <span class="text-xs font-mono tracking-widest text-stone-400 block mb-1">INFERENCE SIGNAL</span>
+                                <div id="pred-text" class="text-4xl font-black"></div>
+                            </div>
+                            <div id="standard-results" class="p-6 rounded-xl border text-left" style="background:var(--surface2);border-color:var(--border)">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm text-stone-500">預測勝率機率值 (超額報酬)</span>
+                                    <span class="text-2xl font-mono font-bold" style="color:var(--accent)" id="pred-prob">--</span>
+                                </div>
+                            </div>
+                            <div id="jerry-results" class="grid grid-cols-2 gap-4 text-left hidden">
+                                <div class="p-4 rounded-xl border" style="background:var(--accent-blue-soft);border-color:#c2d8f2">
+                                    <p class="text-[10px] text-stone-500 font-bold tracking-wider uppercase">核芯一：Extra Trees 勝率</p>
+                                    <div id="jerry-tree-res" class="text-xl font-mono font-bold mt-1" style="color:var(--accent-blue)">--</div>
+                                </div>
+                                <div class="p-4 rounded-xl border" style="background:#f5f0fc;border-color:#d8c9f0">
+                                    <p class="text-[10px] text-stone-500 font-bold tracking-wider uppercase">核芯二：Keras 網路勝率</p>
+                                    <div id="jerry-keras-res" class="text-xl font-mono font-bold mt-1" style="color:#7c3aed">--</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-4 mt-4">
+                        <div class="glass-panel p-5 text-left">
+                            <div class="flex items-center justify-between border-b border-stone-100 pb-3 mb-3">
+                                <h4 id="high-title" class="text-xs font-bold tracking-widest uppercase" style="color:var(--accent)">Win Probability &gt;= 80%</h4>
+                                <span id="high-count" class="text-xs font-mono text-stone-400">--</span>
+                            </div>
+                            <div id="high-confidence-list" class="space-y-2 text-sm"></div>
+                        </div>
+                        <div class="glass-panel p-5 text-left">
+                            <div class="flex items-center justify-between border-b border-stone-100 pb-3 mb-3">
+                                <h4 class="text-xs font-bold tracking-widest uppercase" style="color:var(--accent-blue)">Famous Company Watchlist</h4>
+                                <span class="text-xs font-mono text-stone-400">fixed 10</span>
+                            </div>
+                            <div id="famous-company-list" class="space-y-2 text-sm"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="pane-clean-report" class="main-pane hidden">
+                    <div class="glass-panel p-6 space-y-4">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-stone-100 pb-4">
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="changeChart('clean', 'roc_curve', this)" class="chart-btn active px-4 py-2 text-xs">ROC 曲線</button>
+                                <button onclick="changeChart('clean', 'probability_dist', this)" class="chart-btn px-4 py-2 text-xs">預測勝率分佈</button>
+                                <button onclick="changeChart('clean', 'feature_importance', this)" class="chart-btn px-4 py-2 text-xs">特徵重要性</button>
+                                <button onclick="changeChart('clean', 'confusion_matrix', this)" class="chart-btn px-4 py-2 text-xs">混淆矩陣</button>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-mono text-stone-400 uppercase">主線模型:</span>
+                                <select id="clean-model-selector" onchange="triggerCleanChartRefresh()" class="border rounded px-3 py-1.5 text-xs font-mono focus:outline-none" style="background:var(--surface2);border-color:var(--border);color:var(--accent)">
+                                    <option value="random_forest" selected>Random Forest</option>
+                                    <option value="logistic_regression">Logistic Regression</option>
+                                    <option value="decision_tree">Decision Tree</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="rounded-xl border flex justify-center items-center min-h-[460px] p-4 relative" style="background:var(--surface2);border-color:var(--border)">
+                            <div id="clean-canvas-box" class="w-full h-[420px]">
+                                <canvas id="clean-main-canvas"></canvas>
+                            </div>
+                            <div id="clean-matrix-box" class="w-full grid grid-cols-2 gap-4 hidden max-w-xl">
+                                <div class="matrix-cell" style="background:#ecfdf5;border-color:#6ee7b7"><p class="text-xs text-stone-500 font-mono">TRUE POSITIVE (TP)</p><div id="m-tp" class="text-4xl font-black font-mono mt-2" style="color:#059669">0</div><p class="text-[10px] text-stone-400 mt-1">精準預測打敗大盤</p></div>
+                                <div class="matrix-cell" style="background:#fff1f2;border-color:#fda4af"><p class="text-xs text-stone-500 font-mono">FALSE POSITIVE (FP)</p><div id="m-fp" class="text-4xl font-black font-mono mt-2" style="color:#e11d48">0</div><p class="text-[10px] text-stone-400 mt-1">錯把弱股判為強股</p></div>
+                                <div class="matrix-cell" style="background:#fffbeb;border-color:#fcd34d"><p class="text-xs text-stone-500 font-mono">FALSE NEGATIVE (FN)</p><div id="m-fn" class="text-4xl font-black font-mono mt-2" style="color:#d97706">0</div><p class="text-[10px] text-stone-400 mt-1">漏判高回報潛力股</p></div>
+                                <div class="matrix-cell" style="background:#f8fafc;border-color:#cbd5e1"><p class="text-xs text-stone-500 font-mono">TRUE NEGATIVE (TN)</p><div id="m-tn" class="text-4xl font-black font-mono mt-2" style="color:#64748b">0</div><p class="text-[10px] text-stone-400 mt-1">成功規避落後大盤股</p></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="pane-jerry-report" class="main-pane hidden">
+                    <div class="glass-panel p-6 space-y-4">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-stone-100 pb-4">
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="changeChart('jerry', 'roc_curve', this)" class="chart-btn active px-4 py-2 text-xs">Jerry Ensemble ROC</button>
+                                <button onclick="changeChart('jerry', 'probability_dist', this)" class="chart-btn px-4 py-2 text-xs">預測勝率分佈</button>
+                                <button onclick="changeChart('jerry', 'confusion_matrix', this)" class="chart-btn px-4 py-2 text-xs">混淆矩陣</button>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-mono text-stone-400 uppercase">架構: Extra Trees + Keras</span>
+                            </div>
+                        </div>
+                        <div class="rounded-xl border flex justify-center items-center min-h-[460px] p-4 relative" style="background:var(--surface2);border-color:var(--border)">
+                            <div id="jerry-canvas-box" class="w-full h-[420px]">
+                                <canvas id="jerry-main-canvas"></canvas>
+                            </div>
+                            <div id="jerry-matrix-box" class="w-full grid grid-cols-2 gap-4 hidden max-w-xl">
+                                <div class="matrix-cell" style="background:#ecfdf5;border-color:#6ee7b7"><p class="text-xs text-stone-500 font-mono">TRUE POSITIVE (TP)</p><div id="j-tp" class="text-4xl font-black font-mono mt-2" style="color:#059669">0</div><p class="text-[10px] text-stone-400 mt-1">精準預測打敗大盤</p></div>
+                                <div class="matrix-cell" style="background:#fff1f2;border-color:#fda4af"><p class="text-xs text-stone-500 font-mono">FALSE POSITIVE (FP)</p><div id="j-fp" class="text-4xl font-black font-mono mt-2" style="color:#e11d48">0</div><p class="text-[10px] text-stone-400 mt-1">錯把弱股判為強股</p></div>
+                                <div class="matrix-cell" style="background:#fffbeb;border-color:#fcd34d"><p class="text-xs text-stone-500 font-mono">FALSE NEGATIVE (FN)</p><div id="j-fn" class="text-4xl font-black font-mono mt-2" style="color:#d97706">0</div><p class="text-[10px] text-stone-400 mt-1">漏判高回報潛力股</p></div>
+                                <div class="matrix-cell" style="background:#f8fafc;border-color:#cbd5e1"><p class="text-xs text-stone-500 font-mono">TRUE NEGATIVE (TN)</p><div id="j-tn" class="text-4xl font-black font-mono mt-2" style="color:#64748b">0</div><p class="text-[10px] text-stone-400 mt-1">成功規避落後大盤股</p></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="pane-model-pk" class="main-pane hidden">
+                    <div class="glass-panel p-6 space-y-4">
+                        <div class="flex items-center justify-between border-b border-stone-100 pb-4">
+                            <div>
+                                <h3 class="text-sm font-bold tracking-widest uppercase" style="color:var(--accent)">Model PK</h3>
+                                <p class="text-xs text-stone-400 mt-1">Cross-validation comparison across Jerry-style models</p>
+                            </div>
+                            <span class="text-xs font-mono text-stone-400">ROC_AUC + F1</span>
+                        </div>
+                        <div class="rounded-xl border flex justify-center items-center min-h-[460px] p-4" style="background:var(--surface2);border-color:var(--border)">
+                            <div class="w-full h-[420px]">
+                                <canvas id="model-pk-canvas"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://127.0.0.1:5000';
+        let activeMainTab = 'inference';
+        let currentChartType = 'roc_curve'; 
+        let currentJerryChartType = 'roc_curve';
+
+        let cachedRawData = null;
+        let cleanChartInstance = null;
+        let jerryChartInstance = null;
+        let modelPkChartInstance = null;
+
+        Chart.defaults.color = '#78716c';
+        Chart.defaults.font.family = "'Space Mono', 'Noto Sans TC'";
+
+        window.onload = async function() {
+            toggleSandboxWeights(false);
+            fetch(`${API_URL}/api/form_options`)
+                .then(res => res.json())
+                .then(data => {
+                    const select = document.getElementById('sector');
+                    data.sectors.forEach(s => {
+                        select.innerHTML += `<option value="${s}">${s}</option>`;
+                    });
+                    if (data.sectors.includes('Financials')) select.value = 'Financials';
+                    resetSandboxLists();
+                });
+
+            try {
+                const response = await fetch(`${API_URL}/api/charts/raw_predictions`);
+                const resData = await response.json();
+                if (resData.success) {
+                    cachedRawData = resData;
+                    renderDynamicROC('clean-main-canvas', 'clean');
+                }
+            } catch (err) {
+                console.error("API Fetch Error:", err);
+            }
+        };
+
+        function updateSandboxFeatureVisibility() {
+            const selector = document.getElementById('sandbox-model-selector').value;
+            const logisticMode = selector === 'logistic_regression';
+            const histField = document.getElementById('hist_beat_rate')?.parentElement;
+            const highImpactBox = document.getElementById('esg_min_score')?.closest('.border-t');
+            const modeBadge = document.getElementById('mode-badge');
+
+            if (histField) histField.classList.toggle('hidden', logisticMode);
+            if (highImpactBox) highImpactBox.classList.toggle('hidden', logisticMode);
+
+            if (modeBadge) {
+                if (logisticMode) modeBadge.innerText = 'ESG + INDUSTRY';
+                else if (selector === 'jerry_ensemble') modeBadge.innerText = 'JERRY ENSEMBLE';
+                else modeBadge.innerText = 'FULL FACTORS';
+            }
+        }
+
+        function toggleSandboxWeights(resetLists = true) {
+            const selector = document.getElementById('sandbox-model-selector').value;
+            const wBox = document.getElementById('jerry-weight-box');
+            if(selector === 'jerry_ensemble') {
+                wBox.classList.remove('hidden');
+            } else {
+                wBox.classList.add('hidden');
+            }
+            updateSandboxFeatureVisibility();
+            if (resetLists) resetSandboxLists('Model settings changed. Run inference to refresh.');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => toggleSandboxWeights(false));
+
+        function switchMainTab(tabId) {
+            activeMainTab = tabId;
+            document.querySelectorAll('.main-pane').forEach(p => p.classList.add('hidden'));
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            
+            document.getElementById(`pane-${tabId}`).classList.remove('hidden');
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+
+            const leftPanel = document.getElementById('left-control-panel');
+            const rightContainer = document.getElementById('right-display-container');
+
+            if (tabId === 'inference') {
+                leftPanel.classList.remove('hidden');
+                rightContainer.className = "lg:col-span-8 space-y-8";
+                toggleSandboxWeights(false);
+            } else {
+                leftPanel.classList.add('hidden');
+                rightContainer.className = "lg:col-span-12 space-y-8";
+
+                if (tabId === 'clean-report') triggerCleanChartRefresh();
+                else if (tabId === 'model-pk') renderModelComparisonChart('model-pk-canvas');
+                else if (tabId === 'jerry-report') triggerJerryChartRefresh();
+            }
+        }
+
+        function triggerCleanChartRefresh() {
+            const canvasBox = document.getElementById('clean-canvas-box');
+            const matrixBox = document.getElementById('clean-matrix-box');
+
+            if (currentChartType === 'confusion_matrix') {
+                canvasBox.classList.add('hidden');
+                matrixBox.classList.remove('hidden');
+                calculateFrontendConfusionMatrix('clean');
+            } else {
+                matrixBox.classList.add('hidden');
+                canvasBox.classList.remove('hidden');
+
+                if (currentChartType === 'roc_curve') renderDynamicROC('clean-main-canvas', 'clean');
+                else if (currentChartType === 'probability_dist') renderDynamicProbabilityDist('clean');
+                else if (currentChartType === 'feature_importance') renderFeatureImportanceChart();
+            }
+        }
+
+        // Refresh Jerry-specific charts.
+        function triggerJerryChartRefresh() {
+            const canvasBox = document.getElementById('jerry-canvas-box');
+            const matrixBox = document.getElementById('jerry-matrix-box');
+
+            if (currentJerryChartType === 'confusion_matrix') {
+                canvasBox.classList.add('hidden');
+                matrixBox.classList.remove('hidden');
+                calculateFrontendConfusionMatrix('jerry');
+            } else {
+                matrixBox.classList.add('hidden');
+                canvasBox.classList.remove('hidden');
+
+                if (currentJerryChartType === 'roc_curve') renderDynamicROC('jerry-main-canvas', 'jerry');
+                else if (currentJerryChartType === 'probability_dist') renderDynamicProbabilityDist('jerry');
+                else if (currentJerryChartType === 'model_comparison') renderModelComparisonChart();
+            }
+        }
+
+        function changeChart(modelGroup, chartType, btn) {
+            const parentSection = btn.parentElement;
+            parentSection.querySelectorAll('.chart-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            if (modelGroup === 'clean') {
+                currentChartType = chartType;
+                triggerCleanChartRefresh();
+            } else if (modelGroup === 'jerry') {
+                currentJerryChartType = chartType;
+                triggerJerryChartRefresh();
+            }
+        }
+
+        // ==============================================================================
+        // Shared chart renderer for Clean and Jerry sections.
+        // ==============================================================================
+
+        function renderDynamicROC(canvasId, groupType) {
+            if (!cachedRawData) return;
+
+            const yTrue = cachedRawData.y_true;
+            let yProbs = [];
+            let datasetLabel = "";
+            let strokeColor = "";
+            let fillColor = "";
+
+            if (groupType === 'clean') {
+                const currentModel = document.getElementById('clean-model-selector').value;
+                yProbs = cachedRawData[`${currentModel}_probs`];
+                datasetLabel = `Clean Ultimate - ${currentModel.toUpperCase()}`;
+                strokeColor = "#0e7490";   // 深青藍
+                fillColor   = "rgba(14, 116, 144, 0.12)";
+            } else {
+                yProbs = cachedRawData.jerry_probs;
+                datasetLabel = "Jerry Ensemble (ExtraTrees + Keras 加權融合)";
+                strokeColor = "#b45309";   // 琥珀棕
+                fillColor   = "rgba(180, 83, 9, 0.10)";
+            }
+
+            if (!yProbs || yProbs.length === 0) return;
+
+            let rocPoints = [];
+            const thresholds = Array.from({length: 51}, (_, i) => i / 50);
+            const totalPos = yTrue.filter(v => v === 1).length;
+            const totalNeg = yTrue.filter(v => v === 0).length;
+
+            thresholds.forEach(th => {
+                let tp = 0, fp = 0;
+                for (let i = 0; i < yProbs.length; i++) {
+                    if (yProbs[i] >= th) {
+                        if (yTrue[i] === 1) tp++;
+                        else fp++;
+                    }
+                }
+                const tpr = totalPos > 0 ? tp / totalPos : 0;
+                const fpr = totalNeg > 0 ? fp / totalNeg : 0;
+                rocPoints.push({ x: fpr, y: tpr });
+            });
+
+            rocPoints.sort((a, b) => a.x - b.x);
+
+            const ctx = document.getElementById(canvasId).getContext('2d');
+            
+            if (groupType === 'clean') {
+                if (cleanChartInstance) cleanChartInstance.destroy();
+            } else {
+                if (jerryChartInstance) jerryChartInstance.destroy();
+            }
+
+            const newChart = new Chart(ctx, {
+                type: 'line', 
+                data: {
+                    datasets: [
+                        {
+                            label: datasetLabel,
+                            data: rocPoints,
+                            borderColor: strokeColor,
+                            backgroundColor: fillColor,
+                            borderWidth: 3,
+                            pointRadius: 0,
+                            fill: true,
+                            tension: 0.15
+                        },
+                        {
+                            label: '隨機猜測基準線 (AUC = 0.50)',
+                            data: [{x: 0, y: 0}, {x: 1, y: 1}],
+                            borderColor: 'rgba(0, 0, 0, 0.2)',
+                            borderDash: [5, 5],
+                            borderWidth: 1.5,
+                            pointRadius: 0,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { boxWidth: 12, padding: 16 } }
+                    },
+                    scales: {
+                        x: { type: 'linear', min: 0, max: 1, title: { display: true, text: 'False Positive Rate (FPR)' }, grid: { color: 'rgba(0,0,0,0.06)' }, ticks: { color: '#78716c' } },
+                        y: { type: 'linear', min: 0, max: 1, title: { display: true, text: 'True Positive Rate (TPR)' }, grid: { color: 'rgba(0,0,0,0.06)' }, ticks: { color: '#78716c' } }
+                    }
+                }
+            });
+
+            if (groupType === 'clean') cleanChartInstance = newChart;
+            else jerryChartInstance = newChart;
+        }
+
+        // Render probability distribution for Clean or Jerry.
+        function renderDynamicProbabilityDist(groupType) {
+            if (!cachedRawData) return;
+            
+            let probs = [];
+            let datasetLabel = "";
+            let strokeColor = "";
+            let bgColor = "";
+
+            if (groupType === 'clean') {
+                const currentModel = document.getElementById('clean-model-selector').value;
+                probs = cachedRawData[`${currentModel}_probs`];
+                datasetLabel = `預測機率分佈數量統計 (${currentModel.toUpperCase()})`;
+                strokeColor = '#0e7490';
+                bgColor = [
+                    'rgba(148,163,184,0.7)',  // 0-10%
+                    'rgba(148,163,184,0.7)',  // 10-20%
+                    'rgba(148,163,184,0.7)',  // 20-30%
+                    'rgba(148,163,184,0.7)',  // 30-40%
+                    'rgba(251,191,36,0.75)',  // 40-50%
+                    'rgba(251,191,36,0.75)',  // 50-60%
+                    'rgba(34,197,94,0.7)',    // 60-70%
+                    'rgba(34,197,94,0.7)',    // 70-80%
+                    'rgba(14,116,144,0.8)',   // 80-90%
+                    'rgba(14,116,144,0.9)',   // 90-100%
+                ];
+            } else {
+                probs = cachedRawData.jerry_probs;
+                datasetLabel = "預測機率分佈數量統計 (JERRY ENSEMBLE)";
+                strokeColor = '#b45309';
+                bgColor = [
+                    'rgba(148,163,184,0.7)',
+                    'rgba(148,163,184,0.7)',
+                    'rgba(148,163,184,0.7)',
+                    'rgba(148,163,184,0.7)',
+                    'rgba(251,191,36,0.75)',
+                    'rgba(251,191,36,0.75)',
+                    'rgba(249,115,22,0.7)',
+                    'rgba(249,115,22,0.7)',
+                    'rgba(180,83,9,0.8)',
+                    'rgba(180,83,9,0.9)',
+                ];
+            }
+
+            if (!probs) return;
+
+            let buckets = new Array(10).fill(0);
+            const labels = ["0-10%", "10-20%", "20-30%", "30-40%", "40-50%", "50-60%", "60-70%", "70-80%", "80-90%", "90-100%"];
+
+            probs.forEach(p => {
+                let idx = Math.floor(p * 10);
+                if (idx >= 10) idx = 9;
+                buckets[idx]++;
+            });
+
+            let targetCanvas = groupType === 'clean' ? 'clean-main-canvas' : 'jerry-main-canvas';
+            const ctx = document.getElementById(targetCanvas).getContext('2d');
+            
+            if (groupType === 'clean') {
+                if (cleanChartInstance) cleanChartInstance.destroy();
+            } else {
+                if (jerryChartInstance) jerryChartInstance.destroy();
+            }
+
+            const newChart = new Chart(ctx, {
+                type: 'bar', 
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: datasetLabel,
+                        data: buckets,
+                        backgroundColor: bgColor,
+                        borderColor: bgColor.map(c => c.replace(/[\d.]+\)$/, '1)')),
+                        borderWidth: 1,
+                        borderRadius: 4,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, title: { display: true, text: '勝率預測區間' }, ticks: { color: '#78716c' } },
+                        y: { grid: { color: 'rgba(0,0,0,0.05)' }, title: { display: true, text: '公司家數' }, ticks: { color: '#78716c' } }
+                    }
+                }
+            });
+
+            if (groupType === 'clean') cleanChartInstance = newChart;
+            else jerryChartInstance = newChart;
+        }
+
+        // Build a confusion matrix for Clean or Jerry.
+        function calculateFrontendConfusionMatrix(groupType) {
+            if (!cachedRawData) return;
+            const yTrue = cachedRawData.y_true;
+            let yPred = [];
+
+            if (groupType === 'clean') {
+                const currentModel = document.getElementById('clean-model-selector').value;
+                yPred = cachedRawData[`${currentModel}_preds`];
+            } else {
+                const probs = cachedRawData.jerry_probs;
+                if(!probs) return;
+                // 用 JS 即時把 Jerry 的勝率轉成預測標籤 (>= 0.5 為 1)
+                yPred = probs.map(p => p >= 0.5 ? 1 : 0);
+            }
+
+            let tp = 0, fp = 0, fn = 0, tn = 0;
+            for (let i = 0; i < yTrue.length; i++) {
+                if (yTrue[i] === 1 && yPred[i] === 1) tp++;
+                else if (yTrue[i] === 0 && yPred[i] === 1) fp++;
+                else if (yTrue[i] === 1 && yPred[i] === 0) fn++;
+                else if (yTrue[i] === 0 && yPred[i] === 0) tn++;
+            }
+            
+            if (groupType === 'clean') {
+                document.getElementById('m-tp').innerText = tp;
+                document.getElementById('m-fp').innerText = fp;
+                document.getElementById('m-fn').innerText = fn;
+                document.getElementById('m-tn').innerText = tn;
+            } else {
+                document.getElementById('j-tp').innerText = tp;
+                document.getElementById('j-fp').innerText = fp;
+                document.getElementById('j-fn').innerText = fn;
+                document.getElementById('j-tn').innerText = tn;
+            }
+        }
+
+        function renderFeatureImportanceChart() {
+            const currentModel = document.getElementById('clean-model-selector').value;
+            fetch(`${API_URL}/api/charts/feature_importance/${currentModel}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (!data.success) return;
+
+                    const ctx = document.getElementById('clean-main-canvas').getContext('2d');
+                    if (cleanChartInstance) cleanChartInstance.destroy();
+
+                    cleanChartInstance = new Chart(ctx, {
+                        type: 'bar', 
+                        data: {
+                            labels: data.labels,
+                            datasets: [{
+                                label: `特徵重要性指標權重 (${currentModel.toUpperCase()})`,
+                                data: data.values,
+                                backgroundColor: data.values.map((v, i) => {
+                                    const sorted = [...data.values].sort((a,b) => b-a);
+                                    const rank = sorted.indexOf(v);
+                                    const n = data.values.length;
+                                    if (rank < n * 0.2)       return 'rgba(14, 116, 144, 0.85)';  // top 20% 深青
+                                    else if (rank < n * 0.5)  return 'rgba(14, 116, 144, 0.50)';  // mid
+                                    else                      return 'rgba(148, 163, 184, 0.45)'; // low 淺灰
+                                }),
+                                borderColor: 'transparent',
+                                borderWidth: 0,
+                                borderRadius: 3,
+                                borderSkipped: false
+                            }]
+                        },
+                        options: {
+                            indexAxis: 'y', 
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: false }
+                            },
+                            scales: {
+                                x: { grid: { color: 'rgba(0,0,0,0.06)' }, ticks: { color: '#78716c' } },
+                                y: { grid: { display: false }, ticks: { color: '#44403c', font: { size: 11 } } }
+                            }
+                        }
+                    });
+                });
+        }
+
+        function renderModelComparisonChart(canvasId = 'model-pk-canvas') {
+            fetch(`${API_URL}/api/charts/model_comparison`)
+                .then(res => res.json())
+                .then(data => {
+                    if (!data.success) return;
+
+                    const ctx = document.getElementById(canvasId).getContext('2d');
+                    if (canvasId === 'model-pk-canvas') {
+                        if (modelPkChartInstance) modelPkChartInstance.destroy();
+                    } else if (jerryChartInstance) jerryChartInstance.destroy();
+
+                    const comparisonChart = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: data.labels,
+                            datasets: [
+                                { label: 'ROC_AUC 5-Fold 均值', data: data.auc_mean, backgroundColor: 'rgba(37, 99, 168, 0.2)', borderColor: '#2563a8', borderWidth: 1.5 },
+                                { label: 'F1-Score 綜合表現均值', data: data.f1_mean, backgroundColor: 'rgba(124, 58, 237, 0.15)', borderColor: '#7c3aed', borderWidth: 1.5 }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                x: { grid: { display: false } },
+                                y: { grid: { color: 'rgba(0, 0, 0, 0.05)' }, min: 0.4, max: 1.0 }
+                            }
+                        }
+                    });
+                    if (canvasId === 'model-pk-canvas') modelPkChartInstance = comparisonChart;
+                    else jerryChartInstance = comparisonChart;
+                });
+        }
+
+        // ==============================================================================
+        // 🔮 沙盒推論執行器
+        // ==============================================================================
+        function renderCompanyRows(containerId, rows, emptyText) {
+            const box = document.getElementById(containerId);
+            if (!box) return;
+            if (!rows || rows.length === 0) {
+                box.innerHTML = `<div class="text-slate-500 text-xs py-2">${emptyText}</div>`;
+                return;
+            }
+            box.innerHTML = rows.map((row, index) => {
+                const pct = (row.probability * 100).toFixed(2);
+                const actual = row.actual_beat_2024 === null ? "" : (row.actual_beat_2024 === 1 ? "2024 beat" : "2024 below");
+                return `
+                    <div class="flex items-center justify-between gap-3 rounded-lg border px-3 py-2" style="background:var(--surface2);border-color:var(--border)">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-mono text-stone-400">${index + 1}</span>
+                                <span class="font-mono text-sm font-semibold" style="color:var(--accent)">${row.ticker}</span>
+                                <span class="truncate text-stone-600 text-xs">${row.company}</span>
+                            </div>
+                            <div class="text-[10px] text-stone-400">${row.sector}${actual ? " / " + actual : ""}</div>
+                        </div>
+                        <div class="font-mono text-sm font-bold ${row.probability >= 0.8 ? 'text-emerald-600' : 'text-blue-600'}">${pct}%</div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function resetSandboxLists(message = 'Awaiting core inference result.') {
+            const highTitle = document.getElementById('high-title');
+            const highCount = document.getElementById('high-count');
+            if (highTitle) highTitle.innerText = 'Pending Inference Output';
+            if (highCount) highCount.innerText = '--';
+            renderCompanyRows('high-confidence-list', [], message);
+            renderCompanyRows('famous-company-list', [], message);
+        }
+
+        function refreshSandboxLists() {
+            const modelType = document.getElementById('sandbox-model-selector')?.value || 'random_forest';
+            const treeWeight = document.getElementById('jerry-weight')?.value || 75;
+            const highCount = document.getElementById('high-count');
+            const highTitle = document.getElementById('high-title');
+            if (highCount) highCount.innerText = "loading";
+
+            fetch(`${API_URL}/api/sandbox/company_predictions?model_type=${modelType}&tree_weight=${treeWeight}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (!data.success) {
+                        renderCompanyRows('high-confidence-list', [], data.error || 'No data');
+                        renderCompanyRows('famous-company-list', [], data.error || 'No data');
+                        if (highCount) highCount.innerText = "--";
+                        return;
+                    }
+                    if (data.high_confidence_fallback) {
+                        if (highTitle) highTitle.innerText = 'Top 10 Highest Probabilities';
+                        if (highCount) highCount.innerText = '0 above 80%';
+                    } else {
+                        if (highTitle) highTitle.innerText = 'Win Probability >= 80%';
+                        if (highCount) highCount.innerText = `${data.high_confidence_count} names`;
+                    }
+                    renderCompanyRows('high-confidence-list', data.high_confidence, 'No company records found.');
+                    renderCompanyRows('famous-company-list', data.famous, 'No famous-company records found.');
+                })
+                .catch(err => {
+                    console.error("Sandbox list error:", err);
+                    if (highCount) highCount.innerText = "--";
+                });
+        }
+
+        function handleInference() {
+            const runBtn = document.getElementById('run-btn');
+                runBtn.innerHTML = `<i class="fa-solid fa-circle-notch animate-spin"></i> 後端運算中...`;
+
+            const modelType = document.getElementById('sandbox-model-selector').value;
+
+            const payload = {
+                model_type: modelType,
+                sector: document.getElementById('sector').value,
+                esg_score: document.getElementById('esg_score').value,
+                env_score: document.getElementById('env_score').value,
+                soc_score: document.getElementById('soc_score').value,
+                gov_score: document.getElementById('gov_score').value,
+                hist_beat_rate: document.getElementById('hist_beat_rate').value,
+                esg_min_score: document.getElementById('esg_min_score').value,
+                revenue_growth_yoy: document.getElementById('revenue_growth_yoy').value,
+                cash_per_share: document.getElementById('cash_per_share').value,
+                beta: document.getElementById('beta').value,
+                revenue_ttm_billion: document.getElementById('revenue_ttm_billion').value,
+                debt_to_equity: document.getElementById('debt_to_equity').value,
+                net_profit_margin: document.getElementById('net_profit_margin').value,
+                operating_margin: document.getElementById('operating_margin').value
+            };
+
+            if (modelType === 'jerry_ensemble') {
+                payload.tree_weight = document.getElementById('jerry-weight').value;
+            }
+
+            fetch(`${API_URL}/api/predict_unified`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(!data.success && data.error) return alert(data.error);
+
+                if (data.is_jerry) displayJerryResult(data);
+                else displayStandardResult(data);
+                refreshSandboxLists();
+                
+                runBtn.innerHTML = `<i class="fa-solid fa-play text-xs"></i> 啟動核心推論運算`;
+            });
+        }
+
+        function displayStandardResult(data) {
+            document.getElementById('idle-msg').classList.add('hidden');
+            document.getElementById('result-display').classList.remove('hidden');
+            document.getElementById('standard-results').classList.remove('hidden');
+            document.getElementById('jerry-results').classList.add('hidden');
+
+            const txt = document.getElementById('pred-text');
+            if (data.prediction === 1) {
+                txt.innerText = "BEAT MARKET";
+                txt.className = "text-4xl font-black";
+                txt.style.color = "#2d6a4f";
+                document.getElementById('pred-prob').innerText = (data.probability * 100).toFixed(2) + "%";
+            } else {
+                txt.innerText = "BELOW MARKET";
+                txt.className = "text-4xl font-black";
+                txt.style.color = "#e11d48";
+                document.getElementById('pred-prob').innerText = ((1 - data.probability) * 100).toFixed(2) + "%";
+            }
+        }
+
+        function displayJerryResult(data) {
+            document.getElementById('idle-msg').classList.add('hidden');
+            document.getElementById('result-display').classList.remove('hidden');
+            document.getElementById('standard-results').classList.remove('hidden');
+            document.getElementById('jerry-results').classList.remove('hidden');
+
+            const txt = document.getElementById('pred-text');
+            txt.style.color = "";
+            if (data.signal === "STRONG BUY") {
+                txt.innerText = "STRONG BUY SIGNAL";
+                txt.className = "text-3xl font-black";
+                txt.style.color = "#2563a8";
+            } else if (data.signal === "BUY") {
+                txt.innerText = "BUY SIGNAL";
+                txt.className = "text-3xl font-black";
+                txt.style.color = "#2d6a4f";
+            } else {
+                txt.innerText = "HOLD / RISK WARNING";
+                txt.className = "text-3xl font-black";
+                txt.style.color = "#d97706";
+            }
+
+            document.getElementById('pred-prob').innerText = (data.combined_prob * 100).toFixed(2) + "% (加權融合)";
+            document.getElementById('jerry-tree-res').innerText = (data.tree_prob * 100).toFixed(2) + "%";
+            document.getElementById('jerry-keras-res').innerText = (data.keras_prob * 100).toFixed(2) + "%";
+        }
+
+    </script>
+</body>
+</html>

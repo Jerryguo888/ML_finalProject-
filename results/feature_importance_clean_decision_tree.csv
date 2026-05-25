@@ -1,0 +1,198 @@
+﻿FeatureSet,Feature,Importance
+Clean ultimate all,ESG Score,0.0
+Clean ultimate all,Governance Score,0.4439814227244931
+Clean ultimate all,Environment Score,0.0
+Clean ultimate all,Social Score,0.0
+Clean ultimate all,Panel_e_score_mean,0.0
+Clean ultimate all,Panel_e_score_std,0.0
+Clean ultimate all,Panel_e_score_min,0.0
+Clean ultimate all,Panel_e_score_max,0.0
+Clean ultimate all,Panel_e_score_first,0.0
+Clean ultimate all,Panel_e_score_last,0.0
+Clean ultimate all,Panel_s_score_mean,0.0
+Clean ultimate all,Panel_s_score_std,0.0
+Clean ultimate all,Panel_s_score_min,0.0
+Clean ultimate all,Panel_s_score_max,0.0
+Clean ultimate all,Panel_s_score_first,0.0
+Clean ultimate all,Panel_s_score_last,0.0
+Clean ultimate all,Panel_g_score_mean,0.0
+Clean ultimate all,Panel_g_score_std,0.0
+Clean ultimate all,Panel_g_score_min,0.0
+Clean ultimate all,Panel_g_score_max,0.0
+Clean ultimate all,Panel_g_score_first,0.0
+Clean ultimate all,Panel_g_score_last,0.0
+Clean ultimate all,Panel_total_score_mean,0.0
+Clean ultimate all,Panel_total_score_std,0.0
+Clean ultimate all,Panel_total_score_min,0.1956371258057847
+Clean ultimate all,Panel_total_score_max,0.0
+Clean ultimate all,Panel_total_score_first,0.0
+Clean ultimate all,Panel_total_score_last,0.0
+Clean ultimate all,Panel_SourceYears,0.0
+Clean ultimate all,Panel_TotalRows,0.0
+Clean ultimate all,Panel_TotalSourceFiles,0.0
+Clean ultimate all,Panel_e_score_change_first_to_last,0.0
+Clean ultimate all,Panel_s_score_change_first_to_last,0.0
+Clean ultimate all,Panel_g_score_change_first_to_last,0.0
+Clean ultimate all,Panel_total_score_change_first_to_last,0.0
+Clean ultimate all,Kaggle_Market_capitalization,0.0
+Clean ultimate all,Kaggle_Income_ttm,0.0
+Clean ultimate all,Kaggle_Revenue_ttm,0.0
+Clean ultimate all,Kaggle_Book_value_per_share_mrq,0.0
+Clean ultimate all,Kaggle_Cash_per_share_mrq,0.05693115309136325
+Clean ultimate all,Kaggle_Dividend_annual,0.0
+Clean ultimate all,Kaggle_Dividend_yield_annual,0.0
+Clean ultimate all,Kaggle_Full_time_employees,0.0
+Clean ultimate all,Kaggle_Stock_has_options_trading_on_a_market_exchange,0.0
+Clean ultimate all,Kaggle_Stock_available_to_sell_short,0.0
+Clean ultimate all,Kaggle_Analysts_mean_recommendation_1_Buy_5_Sell,0.0
+Clean ultimate all,Kaggle_Quick_Ratio_mrq,0.0
+Clean ultimate all,Kaggle_Current_Ratio_mrq,0.0
+Clean ultimate all,Kaggle_Total_Debt_to_Equity_mrq,0.0
+Clean ultimate all,Kaggle_Long_Term_Debt_to_Equity_mrq,0.0
+Clean ultimate all,Kaggle_Diluted_EPS_ttm,0.0
+Clean ultimate all,Kaggle_EPS_estimate_for_next_year,0.0
+Clean ultimate all,Kaggle_EPS_estimate_for_next_quarter,0.0
+Clean ultimate all,Kaggle_EPS_growth_this_year,0.0
+Clean ultimate all,Kaggle_EPS_growth_next_year,0.0
+Clean ultimate all,Kaggle_Long_term_annual_growth_estimate_5_years,0.0
+Clean ultimate all,Kaggle_Annual_EPS_growth_past_5_years,0.0
+Clean ultimate all,Kaggle_Annual_sales_growth_past_5_years,0.0
+Clean ultimate all,Kaggle_Quarterly_revenue_growth_YoY,0.30345029837835896
+Clean ultimate all,Kaggle_Quarterly_earnings_growth_YoY,0.0
+Clean ultimate all,Kaggle_Insider_ownership,0.0
+Clean ultimate all,Kaggle_Insider_transactions_6_Month_change_in_Insider_Ownership,0.0
+Clean ultimate all,Kaggle_Institutional_ownership,0.0
+Clean ultimate all,Kaggle_Institutional_transactions_3_Month_change_in_Institutional_Ownership,0.0
+Clean ultimate all,Kaggle_Gross_Margin_ttm,0.0
+Clean ultimate all,Kaggle_Operating_Margin_ttm,0.0
+Clean ultimate all,Kaggle_Net_Profit_Margin_ttm,0.0
+Clean ultimate all,Kaggle_Dividend_Payout_Ratio_ttm,0.0
+Clean ultimate all,Kaggle_Shares_outstanding,0.0
+Clean ultimate all,Kaggle_Shares_float,0.0
+Clean ultimate all,Kaggle_Short_interest_share_pct,0.0
+Clean ultimate all,Kaggle_Short_interest_ratio,0.0
+Clean ultimate all,Kaggle_Short_interest,0.0
+Clean ultimate all,Kaggle_Beta,0.0
+Clean ultimate all,Sector_Communication Services,0.0
+Clean ultimate all,Sector_Consumer Discretionary,0.0
+Clean ultimate all,Sector_Consumer Staples,0.0
+Clean ultimate all,Sector_Energy,0.0
+Clean ultimate all,Sector_Financials,0.0
+Clean ultimate all,Sector_Health Care,0.0
+Clean ultimate all,Sector_Industrials,0.0
+Clean ultimate all,Sector_Information Technology,0.0
+Clean ultimate all,Sector_Materials,0.0
+Clean ultimate all,Sector_Real Estate,0.0
+Clean ultimate all,Sector_Utilities,0.0
+Clean ultimate all,SubIndustry_Aerospace & Defense,0.0
+Clean ultimate all,SubIndustry_Agricultural & Farm Machinery,0.0
+Clean ultimate all,SubIndustry_Agricultural Products & Services,0.0
+Clean ultimate all,SubIndustry_Air Freight & Logistics,0.0
+Clean ultimate all,SubIndustry_Apparel Retail,0.0
+Clean ultimate all,"SubIndustry_Apparel, Accessories & Luxury Goods",0.0
+Clean ultimate all,SubIndustry_Application Software,0.0
+Clean ultimate all,SubIndustry_Asset Management & Custody Banks,0.0
+Clean ultimate all,SubIndustry_Automobile Manufacturers,0.0
+Clean ultimate all,SubIndustry_Automotive Parts & Equipment,0.0
+Clean ultimate all,SubIndustry_Automotive Retail,0.0
+Clean ultimate all,SubIndustry_Biotechnology,0.0
+Clean ultimate all,SubIndustry_Brewers,0.0
+Clean ultimate all,SubIndustry_Broadline Retail,0.0
+Clean ultimate all,SubIndustry_Building Products,0.0
+Clean ultimate all,SubIndustry_Cable & Satellite,0.0
+Clean ultimate all,SubIndustry_Cargo Ground Transportation,0.0
+Clean ultimate all,SubIndustry_Casinos & Gaming,0.0
+Clean ultimate all,SubIndustry_Communications Equipment,0.0
+Clean ultimate all,SubIndustry_Computer & Electronics Retail,0.0
+Clean ultimate all,SubIndustry_Construction & Engineering,0.0
+Clean ultimate all,SubIndustry_Construction Machinery & Heavy Transportation Equipment,0.0
+Clean ultimate all,SubIndustry_Construction Materials,0.0
+Clean ultimate all,SubIndustry_Consumer Electronics,0.0
+Clean ultimate all,SubIndustry_Consumer Finance,0.0
+Clean ultimate all,SubIndustry_Consumer Staples Merchandise Retail,0.0
+Clean ultimate all,SubIndustry_Copper,0.0
+Clean ultimate all,SubIndustry_Data Center REITs,0.0
+Clean ultimate all,SubIndustry_Data Processing & Outsourced Services,0.0
+Clean ultimate all,SubIndustry_Distillers & Vintners,0.0
+Clean ultimate all,SubIndustry_Diversified Banks,0.0
+Clean ultimate all,SubIndustry_Diversified Support Services,0.0
+Clean ultimate all,SubIndustry_Electric Utilities,0.0
+Clean ultimate all,SubIndustry_Electrical Components & Equipment,0.0
+Clean ultimate all,SubIndustry_Electronic Components,0.0
+Clean ultimate all,SubIndustry_Electronic Equipment & Instruments,0.0
+Clean ultimate all,SubIndustry_Electronic Manufacturing Services,0.0
+Clean ultimate all,SubIndustry_Environmental & Facilities Services,0.0
+Clean ultimate all,SubIndustry_Fertilizers & Agricultural Chemicals,0.0
+Clean ultimate all,SubIndustry_Financial Exchanges & Data,0.0
+Clean ultimate all,SubIndustry_Food Distributors,0.0
+Clean ultimate all,SubIndustry_Food Retail,0.0
+Clean ultimate all,SubIndustry_Gas Utilities,0.0
+Clean ultimate all,SubIndustry_Health Care Distributors,0.0
+Clean ultimate all,SubIndustry_Health Care Equipment,0.0
+Clean ultimate all,SubIndustry_Health Care Facilities,0.0
+Clean ultimate all,SubIndustry_Health Care REITs,0.0
+Clean ultimate all,SubIndustry_Health Care Services,0.0
+Clean ultimate all,SubIndustry_Health Care Supplies,0.0
+Clean ultimate all,SubIndustry_Home Improvement Retail,0.0
+Clean ultimate all,SubIndustry_Homebuilding,0.0
+Clean ultimate all,"SubIndustry_Hotels, Resorts & Cruise Lines",0.0
+Clean ultimate all,SubIndustry_Household Products,0.0
+Clean ultimate all,SubIndustry_Human Resource & Employment Services,0.0
+Clean ultimate all,SubIndustry_IT Consulting & Other Services,0.0
+Clean ultimate all,SubIndustry_Independent Power Producers & Energy Traders,0.0
+Clean ultimate all,SubIndustry_Industrial Conglomerates,0.0
+Clean ultimate all,SubIndustry_Industrial Machinery & Supplies & Components,0.0
+Clean ultimate all,SubIndustry_Industrial REITs,0.0
+Clean ultimate all,SubIndustry_Insurance Brokers,0.0
+Clean ultimate all,SubIndustry_Integrated Telecommunication Services,0.0
+Clean ultimate all,SubIndustry_Interactive Home Entertainment,0.0
+Clean ultimate all,SubIndustry_Interactive Media & Services,0.0
+Clean ultimate all,SubIndustry_Internet Services & Infrastructure,0.0
+Clean ultimate all,SubIndustry_Investment Banking & Brokerage,0.0
+Clean ultimate all,SubIndustry_Leisure Products,0.0
+Clean ultimate all,SubIndustry_Life & Health Insurance,0.0
+Clean ultimate all,SubIndustry_Life Sciences Tools & Services,0.0
+Clean ultimate all,SubIndustry_Managed Health Care,0.0
+Clean ultimate all,"SubIndustry_Metal, Glass & Plastic Containers",0.0
+Clean ultimate all,SubIndustry_Movies & Entertainment,0.0
+Clean ultimate all,SubIndustry_Multi-Family Residential REITs,0.0
+Clean ultimate all,SubIndustry_Multi-Sector Holdings,0.0
+Clean ultimate all,SubIndustry_Multi-Utilities,0.0
+Clean ultimate all,SubIndustry_Multi-line Insurance,0.0
+Clean ultimate all,SubIndustry_Office REITs,0.0
+Clean ultimate all,SubIndustry_Oil & Gas Equipment & Services,0.0
+Clean ultimate all,SubIndustry_Oil & Gas Exploration & Production,0.0
+Clean ultimate all,SubIndustry_Oil & Gas Refining & Marketing,0.0
+Clean ultimate all,SubIndustry_Oil & Gas Storage & Transportation,0.0
+Clean ultimate all,SubIndustry_Packaged Foods & Meats,0.0
+Clean ultimate all,SubIndustry_Paper & Plastic Packaging Products & Materials,0.0
+Clean ultimate all,SubIndustry_Passenger Airlines,0.0
+Clean ultimate all,SubIndustry_Personal Care Products,0.0
+Clean ultimate all,SubIndustry_Pharmaceuticals,0.0
+Clean ultimate all,SubIndustry_Property & Casualty Insurance,0.0
+Clean ultimate all,SubIndustry_Rail Transportation,0.0
+Clean ultimate all,SubIndustry_Regional Banks,0.0
+Clean ultimate all,SubIndustry_Research & Consulting Services,0.0
+Clean ultimate all,SubIndustry_Restaurants,0.0
+Clean ultimate all,SubIndustry_Retail REITs,0.0
+Clean ultimate all,SubIndustry_Semiconductor Materials & Equipment,0.0
+Clean ultimate all,SubIndustry_Semiconductors,0.0
+Clean ultimate all,SubIndustry_Soft Drinks & Non-alcoholic Beverages,0.0
+Clean ultimate all,SubIndustry_Specialty Chemicals,0.0
+Clean ultimate all,SubIndustry_Steel,0.0
+Clean ultimate all,SubIndustry_Systems Software,0.0
+Clean ultimate all,SubIndustry_Technology Distributors,0.0
+Clean ultimate all,"SubIndustry_Technology Hardware, Storage & Peripherals",0.0
+Clean ultimate all,SubIndustry_Telecom Tower REITs,0.0
+Clean ultimate all,SubIndustry_Timber REITs,0.0
+Clean ultimate all,SubIndustry_Tobacco,0.0
+Clean ultimate all,SubIndustry_Trading Companies & Distributors,0.0
+Clean ultimate all,SubIndustry_Transaction & Payment Processing Services,0.0
+Clean ultimate all,PanelMergeStatus_both,0.0
+Clean ultimate all,PanelMergeStatus_left_only,0.0
+Clean ultimate all,"Kaggle_Major_index_membership_DJIA, NDX, S&P 500",0.0
+Clean ultimate all,"Kaggle_Major_index_membership_DJIA, S&P 500",0.0
+Clean ultimate all,"Kaggle_Major_index_membership_NDX, S&P 500",0.0
+Clean ultimate all,Kaggle_Major_index_membership_S&P 500,0.0
+Clean ultimate all,KaggleMergeStatus_both,0.0
+Clean ultimate all,KaggleMergeStatus_left_only,0.0

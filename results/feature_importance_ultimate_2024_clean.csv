@@ -1,51 +1,51 @@
 ﻿FeatureSet,Feature,Importance
-ESG + industry + clean Kaggle fundamentals,Governance Score,0.05494081341016934
-ESG + industry + clean Kaggle fundamentals,Kaggle_Beta,0.03109271783754724
-ESG + industry + clean Kaggle fundamentals,Kaggle_Return_on_Assets_ttm,0.030435625401364172
-ESG + industry + clean Kaggle fundamentals,Kaggle_Revenue_ttm,0.030220518886780068
-ESG + industry + clean Kaggle fundamentals,Kaggle_Price_to_cash_per_share_mrq,0.029262929989676605
-ESG + industry + clean Kaggle fundamentals,Kaggle_Institutional_ownership,0.029109212867621782
-ESG + industry + clean Kaggle fundamentals,Environment Score,0.028300133374309734
-ESG + industry + clean Kaggle fundamentals,Kaggle_Quarterly_revenue_growth_YoY,0.027923921573251225
-ESG + industry + clean Kaggle fundamentals,Kaggle_Long_term_annual_growth_estimate_5_years,0.025473619065548993
-ESG + industry + clean Kaggle fundamentals,Kaggle_Institutional_transactions_3_Month_change_in_Institutional_Ownership,0.023681737842646225
-ESG + industry + clean Kaggle fundamentals,Kaggle_Quarterly_earnings_growth_YoY,0.0233526098175659
-ESG + industry + clean Kaggle fundamentals,Kaggle_Full_time_employees,0.02180094457949672
-ESG + industry + clean Kaggle fundamentals,Kaggle_Forward_Price_to_Earnings_next_fiscal_year,0.021792734623712985
-ESG + industry + clean Kaggle fundamentals,ESG Score,0.021678356775811567
-ESG + industry + clean Kaggle fundamentals,Sector_Financials,0.021393808422133693
-ESG + industry + clean Kaggle fundamentals,Kaggle_EPS_growth_next_year,0.0211913876498945
-ESG + industry + clean Kaggle fundamentals,Kaggle_Price_to_Free_Cash_Flow_ttm,0.020966222851250313
-ESG + industry + clean Kaggle fundamentals,Kaggle_Total_Debt_to_Equity_mrq,0.019822954623641916
-ESG + industry + clean Kaggle fundamentals,Kaggle_Operating_Margin_ttm,0.01980703010112737
-ESG + industry + clean Kaggle fundamentals,Kaggle_Cash_per_share_mrq,0.019734315546306443
-ESG + industry + clean Kaggle fundamentals,Kaggle_Dividend_Payout_Ratio_ttm,0.01898160909602632
-ESG + industry + clean Kaggle fundamentals,Kaggle_Net_Profit_Margin_ttm,0.01814569135490573
-ESG + industry + clean Kaggle fundamentals,Kaggle_Short_interest_ratio,0.0177585334967785
-ESG + industry + clean Kaggle fundamentals,Kaggle_Long_Term_Debt_to_Equity_mrq,0.017016007562064325
-ESG + industry + clean Kaggle fundamentals,Kaggle_Dividend_yield_annual,0.016905391996606015
-ESG + industry + clean Kaggle fundamentals,Kaggle_EPS_growth_this_year,0.016736668354825318
-ESG + industry + clean Kaggle fundamentals,Kaggle_Annual_EPS_growth_past_5_years,0.016635411619539173
-ESG + industry + clean Kaggle fundamentals,Kaggle_Current_Ratio_mrq,0.015677433412033905
-ESG + industry + clean Kaggle fundamentals,Kaggle_Price_to_Earnings_ttm,0.015609583598931503
-ESG + industry + clean Kaggle fundamentals,Kaggle_Gross_Margin_ttm,0.01560753405155036
-ESG + industry + clean Kaggle fundamentals,Kaggle_EPS_estimate_for_next_year,0.015587706062912104
-ESG + industry + clean Kaggle fundamentals,Social Score,0.015422484825692086
-ESG + industry + clean Kaggle fundamentals,Kaggle_Shares_float,0.015324716904683932
-ESG + industry + clean Kaggle fundamentals,Kaggle_Short_interest,0.0146822388329112
-ESG + industry + clean Kaggle fundamentals,Kaggle_Market_capitalization,0.014637052964240782
-ESG + industry + clean Kaggle fundamentals,Kaggle_Short_interest_share_pct,0.014547776364569729
-ESG + industry + clean Kaggle fundamentals,Kaggle_Annual_sales_growth_past_5_years,0.014334070454533105
-ESG + industry + clean Kaggle fundamentals,Kaggle_Insider_transactions_6_Month_change_in_Insider_Ownership,0.014193646620046529
-ESG + industry + clean Kaggle fundamentals,Kaggle_Return_on_Equity_ttm,0.014005788428645567
-ESG + industry + clean Kaggle fundamentals,Kaggle_Book_value_per_share_mrq,0.013754315527312192
-ESG + industry + clean Kaggle fundamentals,Kaggle_Price_to_Earnings_to_Growth,0.013208388356290308
-ESG + industry + clean Kaggle fundamentals,Kaggle_Return_on_Investment_ttm,0.01311730189241339
-ESG + industry + clean Kaggle fundamentals,Kaggle_Price_to_Book_mrq,0.01270426275887369
-ESG + industry + clean Kaggle fundamentals,Kaggle_Analysts_mean_target_price,0.012516824509476098
-ESG + industry + clean Kaggle fundamentals,Kaggle_Income_ttm,0.012190268325560577
-ESG + industry + clean Kaggle fundamentals,Kaggle_Diluted_EPS_ttm,0.011458037664964827
-ESG + industry + clean Kaggle fundamentals,Sector_Health Care,0.01128843937876051
-ESG + industry + clean Kaggle fundamentals,Kaggle_EPS_estimate_for_next_quarter,0.011026395729425898
-ESG + industry + clean Kaggle fundamentals,Kaggle_Analysts_mean_recommendation_1_Buy_5_Sell,0.010414877252461494
-ESG + industry + clean Kaggle fundamentals,Kaggle_Price_to_Sales_ttm,0.01027951047956625
+ESG + industry + clean Kaggle fundamentals,Governance Score,0.054617596465406634
+ESG + industry + clean Kaggle fundamentals,Kaggle_Beta,0.0452513328445566
+ESG + industry + clean Kaggle fundamentals,Kaggle_Revenue_ttm,0.04350284594266696
+ESG + industry + clean Kaggle fundamentals,Sector_Financials,0.04136014118248108
+ESG + industry + clean Kaggle fundamentals,Environment Score,0.040507031305790836
+ESG + industry + clean Kaggle fundamentals,Kaggle_EPS_growth_next_year,0.04050102023595123
+ESG + industry + clean Kaggle fundamentals,Kaggle_Institutional_ownership,0.036077989399539594
+ESG + industry + clean Kaggle fundamentals,Kaggle_Quarterly_revenue_growth_YoY,0.03432387260360517
+ESG + industry + clean Kaggle fundamentals,Kaggle_Cash_per_share_mrq,0.03135790698735029
+ESG + industry + clean Kaggle fundamentals,Kaggle_Dividend_Payout_Ratio_ttm,0.030894491522422393
+ESG + industry + clean Kaggle fundamentals,Kaggle_Total_Debt_to_Equity_mrq,0.030847883681592542
+ESG + industry + clean Kaggle fundamentals,Kaggle_Full_time_employees,0.030541178546733286
+ESG + industry + clean Kaggle fundamentals,Kaggle_Institutional_transactions_3_Month_change_in_Institutional_Ownership,0.02735262970564884
+ESG + industry + clean Kaggle fundamentals,ESG Score,0.026454110851095825
+ESG + industry + clean Kaggle fundamentals,Kaggle_Current_Ratio_mrq,0.024135421064159696
+ESG + industry + clean Kaggle fundamentals,Kaggle_Net_Profit_Margin_ttm,0.02179094582704483
+ESG + industry + clean Kaggle fundamentals,Kaggle_Insider_transactions_6_Month_change_in_Insider_Ownership,0.021326351446362857
+ESG + industry + clean Kaggle fundamentals,Kaggle_Short_interest_ratio,0.020969908287120823
+ESG + industry + clean Kaggle fundamentals,Kaggle_Annual_EPS_growth_past_5_years,0.018805720341309652
+ESG + industry + clean Kaggle fundamentals,Kaggle_Quarterly_earnings_growth_YoY,0.01880269877829597
+ESG + industry + clean Kaggle fundamentals,Kaggle_Long_term_annual_growth_estimate_5_years,0.018799627198896166
+ESG + industry + clean Kaggle fundamentals,Kaggle_Market_capitalization,0.018577022889402148
+ESG + industry + clean Kaggle fundamentals,Kaggle_Gross_Margin_ttm,0.01845067313816755
+ESG + industry + clean Kaggle fundamentals,Kaggle_Shares_float,0.018388303872191748
+ESG + industry + clean Kaggle fundamentals,Kaggle_Long_Term_Debt_to_Equity_mrq,0.01837080982008263
+ESG + industry + clean Kaggle fundamentals,Kaggle_Annual_sales_growth_past_5_years,0.017669892933357557
+ESG + industry + clean Kaggle fundamentals,Kaggle_EPS_estimate_for_next_year,0.017321928074306575
+ESG + industry + clean Kaggle fundamentals,Kaggle_EPS_growth_this_year,0.016573320570917736
+ESG + industry + clean Kaggle fundamentals,Kaggle_Book_value_per_share_mrq,0.01631800891809556
+ESG + industry + clean Kaggle fundamentals,Kaggle_Short_interest,0.01630763798713397
+ESG + industry + clean Kaggle fundamentals,Social Score,0.015599314411804946
+ESG + industry + clean Kaggle fundamentals,Kaggle_Dividend_yield_annual,0.015498871515838572
+ESG + industry + clean Kaggle fundamentals,Kaggle_Shares_outstanding,0.015477024597885304
+ESG + industry + clean Kaggle fundamentals,Sector_Health Care,0.015080426361530602
+ESG + industry + clean Kaggle fundamentals,Kaggle_Income_ttm,0.014442115881338669
+ESG + industry + clean Kaggle fundamentals,Kaggle_Diluted_EPS_ttm,0.014422237203239938
+ESG + industry + clean Kaggle fundamentals,Kaggle_Insider_ownership,0.014035798546055807
+ESG + industry + clean Kaggle fundamentals,Kaggle_Operating_Margin_ttm,0.013926984135088818
+ESG + industry + clean Kaggle fundamentals,Kaggle_Dividend_annual,0.013390691496541613
+ESG + industry + clean Kaggle fundamentals,Kaggle_EPS_estimate_for_next_quarter,0.011565216041200232
+ESG + industry + clean Kaggle fundamentals,Kaggle_Short_interest_share_pct,0.010725123481606877
+ESG + industry + clean Kaggle fundamentals,Kaggle_Analysts_mean_recommendation_1_Buy_5_Sell,0.009073378553877541
+ESG + industry + clean Kaggle fundamentals,Kaggle_Quick_Ratio_mrq,0.005606931931179433
+ESG + industry + clean Kaggle fundamentals,Sector_Consumer Staples,0.004964164853022109
+ESG + industry + clean Kaggle fundamentals,Sector_Industrials,0.0029107774630327686
+ESG + industry + clean Kaggle fundamentals,SubIndustry_Health Care Equipment,0.0019411591342691347
+ESG + industry + clean Kaggle fundamentals,Sector_Utilities,0.0016153888947308447
+ESG + industry + clean Kaggle fundamentals,Sector_Materials,0.0010193021009546003
+ESG + industry + clean Kaggle fundamentals,Sector_Consumer Discretionary,0.0008999485053128287
+ESG + industry + clean Kaggle fundamentals,Kaggle_Major_index_membership_S&P 500,0.0007985156715459669
