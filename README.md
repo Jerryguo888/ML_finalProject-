@@ -1,154 +1,173 @@
-# ESG + S&P 500 機器學習期末專案
+# ESG 與 S&P 500 超額報酬預測系統
 
-本專案使用 S&P 500 公司 ESG、產業分類、歷史 ESG/text、財務與基本面特徵，預測公司 2024 年股票報酬是否打敗 S&P 500 指數。
+本專案以 S&P 500 成分股為研究對象，結合 ESG 分數、產業資訊、歷史 ESG panel 資料與財務基本面特徵，預測公司在 2024 年是否能打敗 S&P 500。
 
-這是一個「資料處理 + 機器學習分類 + 結果解釋」專案。最終重點不是追求單次最高分，而是用 cross-validation 找出穩定、可解釋、適合寫進報告的模型。
+系統包含三個主要部分：
 
-## 1. 最終結論
+- Clean Ultimate 模型：Random Forest、Decision Tree、Logistic Regression
+- Jerry Style 模型：Extra Trees + Keras Neural Network 加權融合
+- Flask + 前端視覺化：推論沙盒、模型比較、ROC、機率分佈、特徵重要度與混淆矩陣
 
-目前最穩定的主模型是 `ESG + industry / Logistic Regression`。
-
-| 定位 | Feature Set | Model | BalancedAccuracy Mean | F1 Mean | ROC_AUC Mean |
-| --- | --- | --- | ---: | ---: | ---: |
-| 最終主模型 | ESG + industry | Logistic Regression | 0.707 | 0.612 | 0.756 |
-| Jerry-style 延伸最佳 | ESG + industry + clean Kaggle fundamentals | Jerry-style Ensemble | 0.660 | 0.539 | 0.748 |
-
-最大結論：
-
-```text
-模型不是越複雜越好。
-ESG + industry 的 Logistic Regression 最穩定，也最適合作為正式報告主結論。
-Jerry-style Extra Trees + Keras + Ensemble 有延伸價值，但沒有穩定超越主模型。
-```
-
-## 2. 專案結構
+## 專案結構
 
 ```text
 ML_FinalProject/
-├── README.md
-├── AGENTS.md
-├── scripts/
+├── app.py
+├── frontend/
+│   └── index.html
 ├── data/
 │   ├── raw/
 │   ├── interim/
 │   └── processed/
-├── results/
-└── archive/
-    ├── course_examples/
-    ├── diagnostics/
-    ├── generated_outputs/
-    ├── progress_logs/
-    └── reference_jerry/
+├── scripts/
+│   ├── build_dataset_2024.py
+│   ├── build_financial_features.py
+│   ├── build_panel_dataset.py
+│   ├── build_ultimate_dataset_2024.py
+│   ├── train_ultimate_model_2024_clean.py
+│   ├── cross_validate_ultimate_model_2024_clean.py
+│   ├── train_jerry_style_ultimate_model_2024.py
+│   └── utils_plot.py
+└── results/
+    ├── clean_ultimate_random_forest_model.pkl
+    ├── clean_ultimate_decision_tree_model.pkl
+    ├── clean_ultimate_logistic_regression_model.pkl
+    ├── jerry_extra_trees_model.pkl
+    ├── jerry_keras_model.h5
+    ├── jerry_preprocessor.pkl
+    └── *.csv / *.png
 ```
 
-目前根目錄只保留主線文件、主線程式、核心資料與最終結果。過程紀錄、課堂範例、診斷腳本、舊模型輸出與 Jerry 參考資料都已封存在 `archive/`。
+## 模型設計
 
-## 3. 核心資料
+### Clean Ultimate
 
-| 路徑 | 用途 |
-| --- | --- |
-| `data/raw/sp500_esg_ceo_info-filtered.csv` | ESG snapshot 與公司基本資料 |
-| `data/raw/sp500_companies.csv` | S&P 500 公司與產業分類 |
-| `data/raw/preprocessed_content.csv` | ESG / sustainability report 文字前處理資料 |
-| `data/raw/snp500_companies_description.csv` | Kaggle 公司財務、估值與基本面資料 |
-| `data/processed/ml_dataset_2024.csv` | 2024 ESG baseline 資料集 |
-| `data/processed/panel_dataset_2019_2022.csv` | 2019-2022 ESG/text panel 資料集 |
-| `data/processed/ultimate_dataset_2024.csv` | 最終整合資料集 |
-| `data/processed/ultimate_dataset_2024_summary.csv` | 最終整合資料集摘要 |
+Clean Ultimate 提供三個可切換模型：
 
-## 4. 主要腳本
+- Random Forest：保留完整 clean ultimate 特徵，用於非線性表格資料預測
+- Decision Tree：提供較容易解釋的樹狀分類模型
+- Logistic Regression：採用 `ESG + industry` 作為主線模型，對應交叉驗證中較穩定、可解釋的設定
 
-| 腳本 | 用途 |
-| --- | --- |
-| `scripts/build_dataset_2024.py` | 建立 2024 ESG baseline 資料集 |
-| `scripts/train_model_2024.py` | 訓練 2024 baseline 模型 |
-| `scripts/build_financial_features.py` | 抓取 Yahoo Finance 財務特徵 |
-| `scripts/train_model_2024_with_financials.py` | 訓練加入 Yahoo Finance 財務特徵的模型 |
-| `scripts/build_panel_dataset.py` | 建立 2019-2022 ESG/text panel dataset |
-| `scripts/train_panel_model.py` | 訓練 panel branch 模型 |
-| `scripts/tune_panel_model.py` | panel threshold tuning 與 cross-validation |
-| `scripts/build_ultimate_dataset_2024.py` | 建立最終整合資料集 |
-| `scripts/train_ultimate_model_2024_clean.py` | 訓練排除高風險 market snapshot 欄位的 clean 模型 |
-| `scripts/cross_validate_ultimate_model_2024_clean.py` | clean 模型 5-fold cross-validation |
-| `scripts/train_jerry_style_ultimate_model_2024.py` | Jerry-style Extra Trees + Keras + Ensemble 延伸模型 |
+訓練完成後，模型會以 sklearn pipeline 形式儲存為 pkl。pipeline 內包含前處理器與分類器，因此後端可直接載入並推論。
 
-## 5. 建議執行順序
+```python
+joblib.dump(pipeline_fs, model_pkl_path)
+```
 
-所有指令都應從專案根目錄執行。
+### Jerry Style
+
+Jerry Style 是融合模型，由三個檔案組成：
+
+- `jerry_extra_trees_model.pkl`：Extra Trees 模型
+- `jerry_keras_model.h5`：Keras 神經網路模型
+- `jerry_preprocessor.pkl`：訓練時使用的前處理器
+
+推論流程：
+
+```text
+前端輸入 ESG / 產業 / 財務欄位
+→ preprocessor 轉成數字矩陣
+→ Extra Trees 預測勝率
+→ Keras 預測勝率
+→ 加權融合得到最終勝率
+```
+
+融合公式：
+
+```python
+combined_prob = (w_tree * prob_tree) + ((1.0 - w_tree) * prob_keras)
+```
+
+預設權重為 Extra Trees 75%、Keras 25%。
+
+## 後端 API
+
+後端使用 Flask，主要負責：
+
+- 載入模型檔案
+- 對齊前端輸入欄位
+- 檢查 data leakage
+- 執行模型推論
+- 提供前端圖表資料
+
+主要 API：
+
+```text
+GET  /api/form_options
+POST /api/predict_unified
+GET  /api/sandbox/company_predictions
+GET  /api/charts/raw_predictions
+GET  /api/charts/feature_importance/<model_type>
+GET  /api/charts/model_comparison
+```
+
+## 前端功能
+
+前端位於 `frontend/index.html`，使用 Chart.js 做視覺化。
+
+主要頁面：
+
+- 決策推論沙盒：輸入 ESG 與產業等變數，取得模型預測勝率
+- Clean Ultimate 評估：查看 ROC、機率分佈、Feature Importance、Confusion Matrix
+- Model PK：比較不同模型的 ROC AUC 與 F1-score
+- Jerry Style 評估：查看 Extra Trees、Keras 與融合結果
+
+前端會透過 `fetch` 呼叫 Flask API：
+
+```js
+fetch(`${API_URL}/api/predict_unified`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+})
+```
+
+## 執行方式
+
+安裝環境後，在專案根目錄執行：
 
 ```powershell
-.\.venv\Scripts\python.exe scripts\build_dataset_2024.py
-.\.venv\Scripts\python.exe scripts\train_model_2024.py
-.\.venv\Scripts\python.exe scripts\build_panel_dataset.py
-.\.venv\Scripts\python.exe scripts\build_ultimate_dataset_2024.py
+.\.venv\Scripts\python.exe app.py
+```
+
+啟動後開啟：
+
+```text
+http://127.0.0.1:5000/
+```
+
+若要重新訓練模型：
+
+```powershell
 .\.venv\Scripts\python.exe scripts\train_ultimate_model_2024_clean.py
-.\.venv\Scripts\python.exe scripts\cross_validate_ultimate_model_2024_clean.py
 .\.venv\Scripts\python.exe scripts\train_jerry_style_ultimate_model_2024.py
 ```
 
-## 6. 最終結果檔案
-
-| 檔案 | 用途 |
-| --- | --- |
-| `results/cross_validation_ultimate_2024_clean_summary.csv` | 主線 clean 模型 cross-validation 摘要 |
-| `results/cross_validation_ultimate_2024_clean_folds.csv` | 主線 clean 模型每一 fold 詳細結果 |
-| `results/model_results_ultimate_2024_clean.csv` | clean 模型單次 train/test split 結果 |
-| `results/feature_importance_ultimate_2024_clean.csv` | clean Random Forest 特徵重要性 |
-| `results/cross_validation_jerry_style_ultimate_2024_summary.csv` | Jerry-style 模型 cross-validation 摘要 |
-| `results/cross_validation_jerry_style_ultimate_2024_folds.csv` | Jerry-style 模型每一 fold 詳細結果 |
-| `results/confusion_matrix_ultimate_2024_clean.png` | clean 模型混淆矩陣圖 |
-
-舊版 baseline、panel、未清理 ultimate、threshold tuning 與中間股價下載明細已封存在：
-
-- `archive/generated_outputs/results/`
-- `archive/generated_outputs/interim/`
-
-## 7. 報告建議主表
-
-| 定位 | Feature Set | Model | BalancedAccuracy Mean | F1 Mean | ROC_AUC Mean |
-| --- | --- | --- | ---: | ---: | ---: |
-| 最終主模型 | ESG + industry | Logistic Regression | 0.707 | 0.612 | 0.756 |
-| 延伸模型最佳 | ESG + industry + clean Kaggle fundamentals | Jerry-style Ensemble | 0.660 | 0.539 | 0.748 |
-| 樹模型延伸 | ESG + industry + clean Kaggle fundamentals | Extra Trees | 0.644 | 0.513 | 0.742 |
-| 財務基本面延伸 | ESG + industry + clean Kaggle fundamentals | Random Forest | 0.654 | 0.501 | 0.739 |
-| 全部特徵延伸 | Clean ultimate all | Jerry-style Ensemble | 0.664 | 0.543 | 0.734 |
-
-## 8. 報告敘事
-
-建議報告按照以下順序：
-
-1. 研究動機：ESG 是否能幫助判斷公司是否打敗 S&P 500。
-2. 資料來源：ESG snapshot、公司產業、Yahoo Finance、ESG/text panel、Kaggle fundamentals。
-3. 資料處理：建立 2024 target、處理 ticker、下載股價、建立終極版公司層級資料集。
-4. Baseline：先用 ESG + industry 建立可解釋分類模型。
-5. 延伸資料：加入 panel summary 與 clean fundamentals。
-6. 模型比較：Logistic Regression、Random Forest、Extra Trees、Keras、Jerry-style Ensemble。
-7. Cross-validation：用 5-fold 驗證模型穩定性。
-8. 結論：簡單且可解釋的 baseline 最穩定，複雜模型有潛力但未穩定超越。
-
-## 9. 注意事項
-
-- 不要只報單次 train/test split 的最高分。
-- `ROC_AUC = 0.838` 是 clean Random Forest 在單次切分中的結果，不是最終 cross-validation 主結論。
-- 最終主結論應以 `cross_validation_ultimate_2024_clean_summary.csv` 為主。
-- Jerry-style 結果是延伸模型比較，不是取代主模型。
-- Yahoo Finance 財務特徵可能有時間點不嚴格的問題，報告中要保守描述。
-- `archive/` 是封存區，不是主線執行入口；主線執行請以 `scripts/`、`data/`、`results/` 為主。
-- `.venv/`、`.yfinance_cache/`、`__pycache__/` 已被 `.gitignore` 排除，不應上傳到 GitHub。
-
-## 10. 最終報告可用結論
+## 重要結果檔案
 
 ```text
-本研究整合 ESG 分數、產業分類、歷史 ESG/text 摘要、財務與基本面資料，
-預測 S&P 500 公司在 2024 年是否打敗 S&P 500。
-
-5-fold cross-validation 顯示，ESG + industry 的 Logistic Regression
-表現最穩定，ROC_AUC_mean = 0.756、F1_mean = 0.612、
-BalancedAccuracy_mean = 0.707。
-
-加入 clean fundamentals、Extra Trees、Keras 與 ensemble 後，
-模型雖然展現延伸潛力，但沒有穩定超越 ESG + industry baseline。
-
-因此，本研究認為 ESG 與產業分類已經提供穩定且可解釋的預測訊號；
-更複雜的財務與深度學習模型可作為未來延伸，但目前不應取代主模型。
+results/model_results_ultimate_2024_clean.csv
+results/cross_validation_ultimate_2024_clean_summary.csv
+results/cross_validation_jerry_style_ultimate_2024_summary.csv
+results/clean_three_models_raw_predictions.csv
+results/feature_importance_clean_random_forest.csv
+results/feature_importance_clean_decision_tree.csv
+results/feature_importance_clean_logistic_regression.csv
 ```
+
+## Data Leakage 防護
+
+模型訓練與後端推論都會檢查高風險欄位，避免模型吃到答案或接近答案的特徵。
+
+```python
+LEAKAGE_KEYWORDS = ["return", "beat", "price", "performance", "target", "sp500"]
+```
+
+這可以避免模型因為偷看到答案而產生不合理的 100% 準確率。
+
+## 專案重點
+
+- 以 ESG 與財務資料預測是否打敗 S&P 500
+- 使用 Clean 模型與 Jerry Style 融合模型做比較
+- 前後端整合完整，可直接在網頁中操作推論
+- 透過 ROC、F1、Feature Importance、Confusion Matrix 提供模型解釋
